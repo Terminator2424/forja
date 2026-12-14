@@ -42,3 +42,8 @@ nav .go{flex:none;width:68px;height:68px;margin-top:-32px;border-radius:26px;bac
 @keyframes bob{50%{transform:translateY(-4px) rotate(8deg)}}
 @keyframes stamp{from{transform:scale(2.4) rotate(-200deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.disc{width:240px;height:240px;margin:auto;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 5%,var(--ac) 6% 30%,transparent 31%),repeating-radial-gradient(circle,#0b0b0d 0 3px,#24252b 3px 5px);box-shadow:0 12px 34px color-mix(in srgb,var(--ac) 35%,transparent);position:relative}
+.disc::after{content:"";position:absolute;left:48%;top:36%;width:4%;height:10%;border-radius:4px;background:#101114}
+.spin{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+input[type=range]{accent-color:var(--ac);padding:0;background:none}

@@ -75,11 +75,11 @@ const PHRASE = {
 };
 
 const store = { get() { try { return JSON.parse(localStorage.getItem('forja')); } catch { return null; } }, set(v) { try { localStorage.setItem('forja', JSON.stringify(v)); } catch { /* sin espacio */ } } };
-const S = Object.assign({ lang: 'es', theme: 'oscuro', color: 0, unit: 'kg', plan: null, days: [], next: 0, custom: [], history: [], live: null }, store.get());
+const S = Object.assign({ lang: 'es', theme: 'oscuro', color: 0, unit: 'kg', plan: null, days: [], next: 0, custom: [], history: [], live: null, gym: null, music: { auto: false, link: '' }, due: '' }, store.get());
 let view = S.plan ? (S.live ? 'work' : 'today') : 'welcome', ui = { q: '', m: '', pick: null, day: 0, ex: null }, shown = '';
 const save = () => store.set(S);
 const L = (es, en) => (S.lang === 'es' ? es : en);
-const all = () => CORE.concat(S.custom, DB.map((x, i) => ({ id: 'db' + i, es: x[0], en: x[0], m: x[1] })));
+const all = () => CORE.concat(S.custom, DB.map((x, i) => ({ id: 'db' + i, es: x[0], en: x[1], m: x[2] })));
 const exo = (id) => all().find((e) => e.id === id) || CORE[0];
 const exName = (id) => esc(L(exo(id).es, exo(id).en));
 const muscle = (m) => L(...(MUS[m] || MUS.other));
@@ -118,11 +118,35 @@ const VIEWS = {
   today: () => {
     const day = S.days[S.next % S.days.length];
     return `<div class="row"><div class="grow"><div class="mut">${new Date().toLocaleDateString(S.lang, { weekday: 'long', day: 'numeric', month: 'long' })}</div><h1>${dayName(day.name)}</h1></div><span class="tag">${S.history.length} ${L('entrenos', 'workouts')}</span></div>
-    ${talk(pick('hi'))}
+    ${talk(pick('hi'))}${dueCard()}${gymCard()}
     <div class="hero"><b>${L('Día', 'Day')} ${(S.next % S.days.length) + 1} ${L('de', 'of')} ${S.days.length}</b><div class="num" style="font-size:54px">${day.ex.length} ${L('ejercicios', 'exercises')}</div></div>
     <div class="wrap">${S.days.map((x, i) => btn(dayName(x.name), 'next', i, i === S.next % S.days.length ? 'on' : '')).join('')}</div>
     ${day.ex.map((e) => item(e.id, `${e.sets} x ${esc(e.reps)}, ${clock(e.rest)} ${L('de descanso', 'rest')}`, 'edit', '')).join('')}
-    ${btn(L('Empezar rutina', 'Start workout'), 'start', '', 'cta')}${btn(L('Editar mi rutina', 'Edit my routine'), 'edit')}${nav()}`;
+    ${btn(L('Empezar rutina', 'Start workout'), 'start', '', 'cta')}${btn(L('Editar mi rutina', 'Edit my routine'), 'edit')}
+    <div class="row">${btn(L('Mi gym', 'My gym'), 'view', 'gym', 'grow')}${btn(L('Música', 'Music'), 'view', 'music', 'grow')}</div>${nav()}`;
+  },
+
+  pre: () => `<h1>${L('Antes de empezar', 'Before we start')}</h1>${talk(L('¿Hoy te tomaste el preentreno?', 'Did you take pre-workout today?'))}
+    ${btn(L('Sí, voy encendido', 'Yes, I’m fired up'), 'preset', '1', 'cta')}${btn(L('No, a pura voluntad', 'No, pure willpower'), 'preset', '')}`,
+
+  gym: () => `<div class="row">${btn(L('Volver', 'Back'), 'view', 'today')}<h1 class="grow">${L('Mi gym', 'My gym')}</h1></div>
+    ${talk(L('Párate en tu gym y marca la zona. Si sales antes de 1 minuto, no cuenta.', 'Stand at your gym and set the zone. Leave within 1 minute and it does not count.'))}
+    <div class="ring" style="--p:100;width:${120 + (S.gym?.radius || 80) / 2}px;height:${120 + (S.gym?.radius || 80) / 2}px"><div style="width:calc(100% - 20px);height:calc(100% - 20px)"><span class="num">${S.gym?.radius || 80} m</span></div></div>
+    <label>${L('Tamaño de la zona', 'Zone size')}<input type="range" min="50" max="250" step="10" data-in="radius" value="${S.gym?.radius || 80}"></label>
+    ${btn(S.gym ? L('Volver a marcar donde estoy', 'Set again where I am') : L('Mi gym es aquí', 'My gym is here'), 'setgym', '', 'cta')}
+    ${ui.msg ? `<div class="card">${esc(ui.msg)}</div>` : ''}
+    ${S.gym ? `<div class="card mut">${L('Zona guardada', 'Zone saved')}: ${S.gym.lat.toFixed(5)}, ${S.gym.lng.toFixed(5)}</div>${btn(L('Permitir ubicación todo el tiempo', 'Allow location all the time'), 'background')}<p class="mut">${L('Elige “Permitir todo el tiempo” para que funcione con el celular guardado. Android puede tardar un par de minutos en avisar.', 'Choose “Allow all the time” so it works with your phone in your pocket. Android may take a couple of minutes to notice.')}</p>${btn(L('Borrar zona', 'Remove zone'), 'cleargym')}` : ''}${nav()}`,
+
+  music: () => {
+    const n = ui.now || {};
+    return `<div class="row">${btn(L('Volver', 'Back'), 'view', 'today')}<h1 class="grow">${L('Música', 'Music')}</h1></div>
+    <div class="disc ${n.playing ? 'spin' : ''}"></div>
+    <div style="text-align:center"><div class="num">${esc(n.title || L('Tu música', 'Your music'))}</div><div class="mut">${esc(n.artist || L('Controla la app que esté sonando', 'Controls whatever app is playing'))}</div></div>
+    <div class="row">${btn(L('Anterior', 'Previous'), 'media', 'prev', 'grow')}${btn(n.playing ? L('Pausa', 'Pause') : 'Play', 'media', 'toggle', 'on grow')}${btn(L('Siguiente', 'Next'), 'media', 'next', 'grow')}</div>
+    ${n.allowed === false ? btn(L('Mostrar nombre de la canción (dar permiso)', 'Show song title (grant access)'), 'access') : ''}
+    <div class="card"><b>${L('Sonar al llegar al gym', 'Play when I arrive')}</b><div class="row">${btn('On', 'auto', '1', S.music.auto ? 'on grow' : 'grow')}${btn('Off', 'auto', '', S.music.auto ? 'grow' : 'on grow')}</div></div>
+    <label>${L('Enlace de tu playlist (Spotify, Tidal, Apple Music, YouTube)', 'Your playlist link (Spotify, Tidal, Apple Music, YouTube)')}<input type="url" data-in="link" placeholder="https://" value="${esc(S.music.link)}"></label>
+    ${btn(L('Abrir mi playlist', 'Open my playlist'), 'openlink', '', 'cta')}${nav()}`;
   },
 
   work: () => {
@@ -165,6 +189,9 @@ const VIEWS = {
   },
 
   progress: () => {
+    const month = Date.now() - 30 * 864e5, recent = S.history.filter((h) => h.date > month);
+    const extra = `<div class="card"><b>${L('Preentreno, últimos 30 días', 'Pre-workout, last 30 days')}</b><div class="num">${recent.filter((h) => h.pre).length} ${L('de', 'of')} ${recent.length}</div><div class="mut">${L('Total histórico', 'All time')}: ${S.history.filter((h) => h.pre).length}</div></div>
+    <div class="card"><b>${L('Últimos entrenos', 'Recent workouts')}</b>${S.history.slice(-10).reverse().map((h) => `<div class="mut">${new Date(h.date).toLocaleDateString(S.lang, { weekday: 'short', day: 'numeric', month: 'short' })}: ${clock(h.secs)}, ${h.sets.length} ${L('series', 'sets')}${h.pre ? ', ' + L('con preentreno', 'with pre-workout') : ''}</div>`).join('')}</div>`;
     const ids = [...new Set(S.history.flatMap((h) => h.sets.map((s) => s.id)))];
     if (!ids.length) return `<h1>${L('Tu fuerza', 'Your strength')}</h1>${talk(L('Todavía no hay datos. Termina un entreno y aquí se ve cuánto subes.', 'No data yet. Finish a workout and your gains show up here.'))}${nav()}`;
     const id = ids.includes(ui.ex) ? ui.ex : ids[0];
@@ -172,7 +199,7 @@ const VIEWS = {
     const min = Math.min(...pts), max = Math.max(...pts), xy = pts.map((v, i) => `${pts.length === 1 ? 170 : 8 + i * 324 / (pts.length - 1)},${140 - (v - min) / (max - min || 1) * 120}`);
     const gain = toShow(pts.at(-1) - pts[0]);
     return `<h1>${L('Tu fuerza', 'Your strength')}</h1><select data-in="chart" aria-label="${L('Ejercicio', 'Exercise')}">${ids.map((i) => `<option value="${esc(i)}" ${i === id ? 'selected' : ''}>${exName(i)}</option>`).join('')}</select>
-    <div class="card"><div class="num" style="font-size:72px;color:var(--actx)">${gain >= 0 ? '+' : ''}${gain} ${S.unit}</div><div class="mut">${L('Máximo estimado hoy', 'Estimated max now')}: ${toShow(pts.at(-1))} ${S.unit}</div><svg width="100%" viewBox="0 0 340 160" role="img" aria-label="${L('Progreso', 'Progress')}"><polyline points="${xy.join(' ')}" fill="none" stroke="var(--actx)" stroke-width="5" stroke-linejoin="round"/>${xy.map((p) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="6" fill="var(--fg)"/>`).join('')}</svg></div>${nav()}`;
+    <div class="card"><div class="num" style="font-size:72px;color:var(--actx)">${gain >= 0 ? '+' : ''}${gain} ${S.unit}</div><div class="mut">${L('Máximo estimado hoy', 'Estimated max now')}: ${toShow(pts.at(-1))} ${S.unit}</div><svg width="100%" viewBox="0 0 340 160" role="img" aria-label="${L('Progreso', 'Progress')}"><polyline points="${xy.join(' ')}" fill="none" stroke="var(--actx)" stroke-width="5" stroke-linejoin="round"/>${xy.map((p) => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="6" fill="var(--fg)"/>`).join('')}</svg></div>${extra}${nav()}`;
   },
 
   settings: () => {
@@ -180,6 +207,8 @@ const VIEWS = {
     return `<h1>${L('Ajustes', 'Settings')}</h1>${pair(L('Apariencia', 'Appearance'), 'theme', [['oscuro', L('Oscuro', 'Dark')], ['claro', L('Claro', 'Light')]], S.theme)}
     <div class="card"><b>${L('Tu color', 'Your color')}</b><div class="row">${COLORS.map((c, i) => `<button class="grow" data-a="color" data-v="${i}" aria-label="Color ${i + 1}" style="background:${c};outline:${S.color === i ? '4px solid var(--fg)' : 'none'}"></button>`).join('')}</div></div>
     ${pair(L('Idioma', 'Language'), 'lang', [['es', 'Español'], ['en', 'English']], S.lang)}${pair(L('Unidad', 'Unit'), 'unit', [['kg', 'kg'], ['lb', 'lb']], S.unit)}
+    <label>${L('¿Cuándo se vence tu mensualidad?', 'When does your membership expire?')}<input type="date" data-in="due" value="${esc(S.due)}"></label><p class="mut">${L('Te aviso 3 días antes y el mismo día.', 'You get a reminder 3 days before and on the day.')}</p>
+    <div class="row">${btn(L('Mi gym', 'My gym'), 'view', 'gym', 'grow')}${btn(L('Música', 'Music'), 'view', 'music', 'grow')}</div>
     <div class="card"><b>${L('Copia de seguridad', 'Backup')}</b><p class="mut">${L('Copia este texto y guárdalo. Para restaurar, pégalo y toca Restaurar.', 'Copy this text and keep it. To restore, paste it and tap Restore.')}</p><input id="backup" value="${esc(JSON.stringify({ ...S, live: null }))}"><div class="row">${btn(L('Copiar', 'Copy'), 'copy', '', 'grow')}${btn(L('Restaurar', 'Restore'), 'restore', '', 'grow')}</div></div>${nav()}`;
   },
 };
@@ -220,7 +249,7 @@ function tick() {
 function finish() {
   const w = S.live;
   if (w.sets.length) {
-    const rec = { date: w.start, secs: (Date.now() - w.start) / 1000, sets: w.sets };
+    const rec = { pre: !!w.pre, date: w.start, secs: (Date.now() - w.start) / 1000, sets: w.sets };
     ui.prs = [...new Set(w.sets.map((s) => s.id))].filter((id) => sets(id).length && Math.max(...w.sets.filter((s) => s.id === id).map(e1rm)) > Math.max(...sets(id).map(e1rm)));
     ui.sum = rec; S.history.push(rec); S.next = (w.day + 1) % S.days.length; view = 'summary';
   } else view = 'today';
@@ -248,10 +277,25 @@ const ACTIONS = {
     if (!S.live) {
       const i = S.next % S.days.length;
       if (!S.days[i].ex.length) { view = 'edit'; ui.day = i; return; }
-      S.live = { day: i, i: 0, phase: 'ready', start: Date.now(), sets: [], ex: S.days[i].ex.map((e, slot) => ({ ...e, slot })) };
+      S.live = { day: i, i: 0, phase: 'ready', start: ui.since || Date.now(), sets: [], ex: S.days[i].ex.map((e, slot) => ({ ...e, slot })) };
     }
-    view = 'work';
+    view = S.live.pre === undefined ? 'pre' : 'work';
   },
+  preset: (v) => { S.live.pre = !!v; view = 'work'; },
+  setgym: () => {
+    if (!Plug.Forja) { ui.msg = L('Solo funciona en el celular.', 'Only works on the phone.'); return; }
+    ui.msg = L('Buscando señal...', 'Getting a fix...');
+    Plug.Forja.getLocation().then((p) => { S.gym = { lat: p.lat, lng: p.lng, radius: S.gym?.radius || 80 }; save(); return syncGym(); })
+      .then(() => { ui.msg = L('Listo, zona guardada.', 'Done, zone saved.'); Plug.LocalNotifications?.requestPermissions().catch(() => {}); })
+      .catch(() => { ui.msg = L('No se pudo. Activa la ubicación precisa y vuelve a intentar.', 'Failed. Turn on precise location and try again.'); })
+      .finally(render);
+  },
+  background: () => { Plug.Forja?.askBackground().catch(() => {}); },
+  cleargym: () => { S.gym = null; ui.since = 0; ui.msg = ''; Plug.Forja?.clearGym().catch(() => {}); },
+  media: (a) => { Plug.Forja?.media({ action: a }).then(() => setTimeout(poll, 600)).catch(() => {}); },
+  access: () => { Plug.Forja?.openNotificationAccess().catch(() => {}); },
+  auto: (v) => { S.music.auto = !!v; syncGym().catch(() => {}); },
+  openlink: () => { if (S.music.link.startsWith('https://')) Plug.Forja?.openLink({ url: S.music.link }).catch(() => {}); else window.alert(L('Pega un enlace que empiece por https://', 'Paste a link starting with https://')); },
   go: () => { S.live.phase = 'set'; S.live.t = Date.now(); },
   done: () => {
     const w = S.live, id = w.ex[w.i].id, prev = w.sets.filter((s) => s.id === id).at(-1) || sets(id).at(-1);
@@ -312,12 +356,67 @@ $.addEventListener('input', (ev) => {
   if (!k) return;
   if (k === 'q' || k === 'm') { ui[k] = v; document.getElementById('list').innerHTML = library(); return; }
   if (k === 'chart') { ui.ex = v; render(); return; }
+  if (k === 'radius') { if (S.gym) S.gym.radius = +v; else S.gym = null; save(); return; }
+  if (k === 'link') { S.music.link = v.trim(); save(); return; }
+  if (k === 'due') { S.due = v; save(); remind(); return; }
   if (k === 'kg') S.live.kg = Math.max(0, toKg(+v || 0));
   else if (k === 'reps') S.live.reps = Math.max(0, Math.round(+v || 0));
   else if (k === 'dayname') day().name = v.replace('|', '');
   else { const [, i, f] = k.split(':'); day().ex[i][f] = f === 'reps' ? v : Math.min(f === 'sets' ? 20 : 900, Math.max(f === 'sets' ? 1 : 0, Math.round(+v || 0))); }
   save();
 });
+// Al soltar el control o salir del campo se actualiza la zona nativa.
+$.addEventListener('change', (ev) => {
+  const k = ev.target.dataset.in;
+  if (k === 'radius' || k === 'link') { syncGym().catch(() => {}); if (k === 'radius') render(); }
+});
+
+function syncGym() {
+  if (!Plug.Forja || !S.gym) return Promise.resolve();
+  return Plug.Forja.setGym({ ...S.gym, autoplay: S.music.auto, link: S.music.link, title: L('Llegaste al gym', 'You are at the gym'), body: S.music.link ? L('El tiempo corre. Toca para tu playlist.', 'Timer running. Tap for your playlist.') : L('El tiempo ya está corriendo.', 'The timer is running.') });
+}
+
+function dueDays() {
+  return S.due ? Math.ceil((new Date(S.due + 'T23:59:59') - Date.now()) / 864e5) - 1 : null;
+}
+function dueCard() {
+  const n = dueDays();
+  if (n === null || n > 3) return '';
+  return `<div class="card"><span class="tag">${L('Mensualidad', 'Membership')}</span> <b>${n < 0 ? L('Ya se venció.', 'It has expired.') : n === 0 ? L('Vence hoy.', 'Expires today.') : L(`Vence en ${n} días.`, `Expires in ${n} days.`)}</b></div>`;
+}
+function remind() {
+  const N = Plug.LocalNotifications;
+  if (!N) return;
+  N.cancel({ notifications: [{ id: 2 }, { id: 3 }] }).catch(() => {});
+  if (!S.due) return;
+  const list = [[2, 3, L('Tu mensualidad vence en 3 días.', 'Your membership expires in 3 days.')], [3, 0, L('Hoy vence tu mensualidad.', 'Your membership expires today.')]]
+    .map(([id, before, body]) => { const at = new Date(S.due + 'T09:00:00'); at.setDate(at.getDate() - before); return { id, title: 'Forja', body, schedule: { at, allowWhileIdle: true } }; })
+    .filter((x) => x.schedule.at > new Date());
+  if (list.length) N.requestPermissions().then(() => N.schedule({ notifications: list })).catch(() => {});
+}
+function gymCard() {
+  if (!S.gym) return `<div class="card mut">${L('Marca tu gym y el tiempo arranca solo.', 'Set your gym and the timer starts by itself.')}</div>`;
+  if (!ui.since) return '';
+  return `<div class="hero"><b>${ui.confirmed ? L('Estás en tu gym', 'You are at your gym') : L('Confirmando que no vas de paso...', 'Checking you are not just passing by...')}</b><div class="num huge" data-since="${ui.since}">00:00</div></div>`;
+}
+function poll() {
+  const F = Plug.Forja;
+  if (!F || document.hidden) return;
+  F.status().then((st) => {
+    if (st.since === (ui.since || 0) && st.confirmed === !!ui.confirmed) return;
+    ui.since = st.since; ui.confirmed = st.confirmed;
+    if (view === 'today') render();
+  }).catch(() => {});
+  if (view === 'music') {
+    F.nowPlaying().then((n) => {
+      if (JSON.stringify(n) === JSON.stringify(ui.now)) return;
+      ui.now = n;
+      if (view === 'music' && document.activeElement?.dataset?.in !== 'link') render();
+    }).catch(() => {});
+  }
+}
+setInterval(poll, 2000);
+
 Plug.App?.addListener('backButton', () => {
   if (view === 'today' || view === 'welcome') Plug.App.exitApp();
   else { view = ui.pick ? ui.pick.back : 'today'; ui.pick = null; render(); }

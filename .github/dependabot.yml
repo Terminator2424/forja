@@ -3,6 +3,10 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    # Capacitor 9 pide Node 24; las versiones mayores se suben a mano.
+    ignore:
+      - dependency-name: '@capacitor/*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

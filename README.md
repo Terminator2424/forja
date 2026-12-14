@@ -12,9 +12,11 @@ Releases, o el artefacto `forja-apk` en Actions. / Releases, or the `forja-apk` 
 
 La clave en `android/keystore` es solo de prueba. / The bundled keystore is for debug builds only.
 
-## Pendiente / Roadmap
-- Detección del gimnasio por ubicación / Gym geofencing
-- Control de música / Music controls
-- Nombres en español para todo el catálogo / Spanish names for the full catalog
+## Funciones / Features
+- Zona del gym: el tiempo arranca al llegar y se cancela si sales antes de 1 minuto / Gym geofence with 1-minute confirmation
+- Control de musica y playlist / Music controls and playlist link
+- Preentreno, mensualidad y copia de seguridad / Pre-workout tracking, membership reminder, backup
+
+La ubicacion se guarda solo en el celular. / Location stays on your phone.
 
 Ejercicios / Exercise data: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public domain).
