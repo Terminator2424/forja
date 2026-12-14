@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
@@ -147,6 +148,59 @@ public class ForjaPlugin extends Plugin {
     @PluginMethod
     public void openNotificationAccess(PluginCall call) {
         getActivity().startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+        call.resolve();
+    }
+
+    private String shared = "";
+
+    @Override
+    public void load() {
+        readShare(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        readShare(intent);
+    }
+
+    /** Recibe lo que otra app envia con Compartir (el enlace de una playlist). */
+    private void readShare(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (text != null && text.length() < 2000) shared = text;
+        intent.removeExtra(Intent.EXTRA_TEXT);
+    }
+
+    @PluginMethod
+    public void takeShared(PluginCall call) {
+        call.resolve(new JSObject().put("text", shared));
+        shared = "";
+    }
+
+    @PluginMethod
+    public void getVolume(PluginCall call) {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        double max = Math.max(1, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        call.resolve(new JSObject().put("level", audio.getStreamVolume(AudioManager.STREAM_MUSIC) / max));
+    }
+
+    @PluginMethod
+    public void setVolume(PluginCall call) {
+        AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        double level = Math.max(0, Math.min(1, call.getDouble("level", 0.5)));
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, (int) Math.round(level * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openApp(PluginCall call) {
+        Intent launch = getContext().getPackageManager().getLaunchIntentForPackage(call.getString("pkg", ""));
+        if (launch == null) {
+            call.reject("app");
+            return;
+        }
+        getActivity().startActivity(launch);
         call.resolve();
     }
 
