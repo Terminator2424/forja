@@ -55,4 +55,4 @@ La clave en `android/keystore` es solo para compilaciones de prueba. / The bundl
 ## Créditos / Credits
 Datos y fotos de ejercicios / Exercise data and photos: [free-exercise-db](https://github.com/yuhonas/free-exercise-db), published as public domain.
 
-[MIT](LICENSE) · [Cambios / Changelog](CHANGELOG.md) · [Seguridad / Security](SECURITY.md)
+[MIT](LICENSE) · [Contribuir / Contributing](CONTRIBUTING.md) · [Cambios / Changelog](CHANGELOG.md) · [Seguridad / Security](SECURITY.md)

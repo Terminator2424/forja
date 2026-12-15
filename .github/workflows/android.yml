@@ -16,9 +16,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm test
-      - run: npx cap sync android
+      - run: ./node_modules/.bin/cap sync android
       - run: chmod +x gradlew && ./gradlew assembleDebug
         working-directory: android
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk forja.apk

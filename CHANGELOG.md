@@ -1,5 +1,8 @@
 # Cambios / Changelog
 
+## 0.6.1
+- Correcciones de seguridad y calidad reportadas por SonarCloud / Security and quality fixes
+
 ## 0.6.0
 - Corregir series, calentamiento, ejercicios sin peso o por tiempo, peso por mancuerna y cierre al salir del gym / Edit sets, warm-ups, bodyweight and timed exercises, per-dumbbell weight, auto close
 

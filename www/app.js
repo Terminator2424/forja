@@ -120,8 +120,8 @@ const ICON = { today: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', library: 'M4 6h16M4 12h16M
 const ctl = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const PLAY = 'M7 4l14 8-14 8z', PAUSE = 'M6 4h4v16H6zM14 4h4v16h-4z', PREV = 'M5 5h2.5v14H5zM20 5v14L8.5 12z', NEXT = 'M16.5 5H19v14h-2.5zM4 5l11.500 7L4 19z';
 const player = (big) => { const on = ui.now?.playing; return `<div class="transport${big ? ' big' : ''}"><button data-a="media" data-v="prev" aria-label="${L('Anterior', 'Previous')}">${ctl(PREV)}</button><button class="pp" data-a="media" data-v="toggle" aria-label="${L('Reproducir o pausar', 'Play or pause')}">${ctl(on ? PAUSE : PLAY)}</button><button data-a="media" data-v="next" aria-label="${L('Siguiente', 'Next')}">${ctl(NEXT)}</button></div>`; };
-const knob = () => `<div class="knob" style="--v:${(ui.vol ?? .5) * 75}" role="slider" tabindex="0" aria-label="${L('Volumen', 'Volume')}" aria-valuenow="${Math.round((ui.vol ?? .5) * 100)}"><div class="vinyl ${ui.now?.playing ? 'spin' : ''}"></div><i class="dot"></i><svg class="arm${ui.now?.playing ? ' playing' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="M88 10V46L70 66" fill="none" stroke="var(--fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="10" r="7" fill="var(--card2)" stroke="var(--fg)" stroke-width="3"/><path d="M73 62L65 71" stroke="var(--ac)" stroke-width="9" stroke-linecap="round"/></svg><span class="vol">${ctl('M4 9v6h4l5 5V4L8 9zM16 8.5a5 5 0 010 7')}</span></div>`;
-const bars = () => `<div class="eq${ui.now?.playing ? ' playing' : ''}" aria-hidden="true">${Array.from({ length: 21 }, (_, i) => `<i style="animation-delay:-${(i * 7 % 11) / 10}s;height:${30 + (i * 37 % 70)}%"></i>`).join('')}</div>`;
+const knob = () => `<div class="knob" data-css="--v:${(ui.vol ?? .5) * 75}" role="slider" tabindex="0" aria-label="${L('Volumen', 'Volume')}" aria-valuenow="${Math.round((ui.vol ?? .5) * 100)}"><div class="vinyl ${ui.now?.playing ? 'spin' : ''}"></div><i class="dot"></i><svg class="arm${ui.now?.playing ? ' playing' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="M88 10V46L70 66" fill="none" stroke="var(--fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="10" r="7" fill="var(--card2)" stroke="var(--fg)" stroke-width="3"/><path d="M73 62L65 71" stroke="var(--ac)" stroke-width="9" stroke-linecap="round"/></svg><span class="vol">${ctl('M4 9v6h4l5 5V4L8 9zM16 8.5a5 5 0 010 7')}</span></div>`;
+const bars = () => `<div class="eq${ui.now?.playing ? ' playing' : ''}" aria-hidden="true">${Array.from({ length: 21 }, (_, i) => `<i data-css="animation-delay:-${(i * 7 % 11) / 10}s;height:${30 + (i * 37 % 70)}%"></i>`).join('')}</div>`;
 const miniPlayer = () => `<div class="mini"><button class="title" data-a="view" data-v="music"><b>${esc(ui.now?.title || L('Tu música', 'Your music'))}</b><small>${esc(ui.now?.artist || L('Toca para elegir', 'Tap to choose'))}</small></button>${player()}</div>`;
 const icon = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg><br>`;
 const nav = () => `<nav>${[['today', L('Hoy', 'Today')], ['library', L('Ejercicios', 'Exercises')], ['go', L('Dale', 'Go')], ['music', L('Música', 'Music')], ['progress', L('Fuerza', 'Strength')]].map(([v, t]) => (v === 'go' ? btn(icon('go') + t, 'start', '', 'go') : btn(icon(v) + t, 'view', v, view === v ? 'sel' : ''))).join('')}</nav>`;
@@ -158,15 +158,15 @@ const VIEWS = {
     ${sets(id).length ? btn(L('Ver mi progreso', 'See my progress'), 'seeprog', id, 'cta') : ''}`;
   },
 
-  welcome: () => `${mascot(96)}<h1 style="font-size:56px">Forja</h1>${talk(L('Soy Pesi. Yo cuento, tú levantas. Escoge cómo entrenas.', 'I’m Pesi. I count, you lift. Pick how you train.'))}
+  welcome: () => `${mascot(96)}<h1 data-css="font-size:56px">Forja</h1>${talk(L('Soy Pesi. Yo cuento, tú levantas. Escoge cómo entrenas.', 'I’m Pesi. I count, you lift. Pick how you train.'))}
     <div class="row">${btn('Español', 'lang', 'es', S.lang === 'es' ? 'on grow' : 'grow')}${btn('English', 'lang', 'en', S.lang === 'en' ? 'on grow' : 'grow')}</div>
-    ${Object.entries(PLANS).map(([k, p]) => `<button class="item" data-a="plan" data-v="${k}"><span class="grow"><b class="num" style="font-size:24px">${L(...p[0])}</b></span><span class="num">${k === 'own' ? '+' : p[1].length}</span></button>`).join('')}`,
+    ${Object.entries(PLANS).map(([k, p]) => `<button class="item" data-a="plan" data-v="${k}"><span class="grow"><b class="num" data-css="font-size:24px">${L(...p[0])}</b></span><span class="num">${k === 'own' ? '+' : p[1].length}</span></button>`).join('')}`,
 
   today: () => {
     const n = S.next % S.days.length, day = S.days[n];
     return `<div class="top"><span></span><div class="center"><h1>${dayName(day.name)}</h1></div><button class="round" data-a="view" data-v="settings" aria-label="${L('Ajustes', 'Settings')}">${icon('settings')}</button></div>
     ${miniPlayer()}${dueCard()}${gymCard()}
-    <div class="hero">${mascot(92)}<div><b>${L('Día', 'Day')} ${n + 1} ${L('de', 'of')} ${S.days.length}</b><span class="date">${new Date().toLocaleDateString(S.lang === 'es' ? 'es-CO' : 'en-US', { day: '2-digit', month: '2-digit' })}</span><div class="num" style="font-size:40px">${day.ex.length} ${L('ejercicios', 'exercises')}</div><small>${pick('hi')}</small></div></div>
+    <div class="hero">${mascot(92)}<div><b>${L('Día', 'Day')} ${n + 1} ${L('de', 'of')} ${S.days.length}</b><span class="date">${new Date().toLocaleDateString(S.lang === 'es' ? 'es-CO' : 'en-US', { day: '2-digit', month: '2-digit' })}</span><div class="num" data-css="font-size:40px">${day.ex.length} ${L('ejercicios', 'exercises')}</div><small>${pick('hi')}</small></div></div>
     <div class="days">${S.days.map((x, i) => btn(dayName(x.name), 'next', i, i === n ? 'on' : '')).join('')}</div>
     ${btn(L('Empezar rutina', 'Start workout'), 'start', '', 'cta')}
     <div class="grid">${day.ex.map((e) => tile(e.id, `${e.sets} x ${esc(e.reps)} · ${clock(e.rest)}`, 'how', e.id)).join('')}</div>
@@ -178,7 +178,7 @@ const VIEWS = {
 
   gym: () => `<div class="row">${btn(L('Volver', 'Back'), 'view', 'today')}<h1 class="grow">${L('Mi gym', 'My gym')}</h1></div>
     ${talk(L('Párate en tu gym y marca la zona. Si sales antes de 1 minuto, no cuenta.', 'Stand at your gym and set the zone. Leave within 1 minute and it does not count.'))}
-    <div class="ring" style="--p:100;width:${120 + (S.gym?.radius || 80) / 2}px;height:${120 + (S.gym?.radius || 80) / 2}px"><div style="width:calc(100% - 20px);height:calc(100% - 20px)"><span class="num">${S.gym?.radius || 80} m</span></div></div>
+    <div class="ring" data-css="--p:100;width:${120 + (S.gym?.radius || 80) / 2}px;height:${120 + (S.gym?.radius || 80) / 2}px"><div data-css="width:calc(100% - 20px);height:calc(100% - 20px)"><span class="num">${S.gym?.radius || 80} m</span></div></div>
     <label>${L('Tamaño de la zona', 'Zone size')}<input type="range" min="50" max="250" step="10" data-in="radius" value="${S.gym?.radius || 80}"></label>
     ${btn(S.gym ? L('Volver a marcar donde estoy', 'Set again where I am') : L('Mi gym es aquí', 'My gym is here'), 'setgym', '', 'cta')}
     ${ui.msg ? `<div class="card">${esc(ui.msg)}</div>` : ''}
@@ -206,28 +206,28 @@ const VIEWS = {
   work: () => {
     if (ui.focus && (S.live.phase === 'set' || S.live.phase === 'rest')) return VIEWS.focus();
     const w = S.live, e = w.ex[w.i], done = doneSets(w, e.slot);
-    const top = `<div class="row">${btn(L('Salir', 'Exit'), 'view', 'today')}<div class="grow mut" style="text-align:center">${L('Ejercicio', 'Exercise')} ${w.i + 1} ${L('de', 'of')} ${w.ex.length}</div><span class="tag" data-since="${w.start}">00:00</span></div>`;
+    const top = `<div class="row">${btn(L('Salir', 'Exit'), 'view', 'today')}<div class="grow mut" data-css="text-align:center">${L('Ejercicio', 'Exercise')} ${w.i + 1} ${L('de', 'of')} ${w.ex.length}</div><span class="tag" data-since="${w.start}">00:00</span></div>`;
     const bars = `<div class="bars">${Array.from({ length: e.sets }, (_, i) => `<i class="${i < done ? 'd' : ''}"></i>`).join('')}</div>`;
     if (w.phase === 'rest') {
-      return `${top}${miniPlayer()}<h1 class="center">${L('Respira', 'Breathe')}</h1><div class="ring" style="--p:100"><div><span class="num huge" data-rest>00:00</span></div></div>
+      return `${top}${miniPlayer()}<h1 class="center">${L('Respira', 'Breathe')}</h1><div class="ring" data-css="--p:100"><div><span class="num huge" data-rest>00:00</span></div></div>
       <div class="row">${btn('-15 s', 'adj', -15, 'grow')}${btn('+30 s', 'adj', 30, 'grow')}</div>${talk(pick(w.sets.at(-1)?.fail ? 'fail' : 'rest'))}
       <div class="card mut">${L('Sigue', 'Next')}: ${exName(e.id)}, ${L('serie', 'set')} ${done + 1}</div>${btn(L('Seguir', 'Continue'), 'ready', '', 'cta')}`;
     }
     if (w.phase === 'log') {
-      return `<h1>${L('Serie lista', 'Set done')}</h1><p class="mut">${exName(e.id)}. ${L('Duró', 'It took')} ${clock(w.took)}.</p><div class="dial" style="transform:rotate(${w.kg * 8}deg)"></div>
-      ${[['kg', `${weightLabel(e.id)} (${S.unit})`, toShow(w.kg)], ['reps', kind(e.id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), w.reps]].map(([k, t, v]) => `<div class="card row">${btn('-', 'step', k + ':-1')}<label>${t}<input class="num" style="text-align:center" type="number" inputmode="decimal" min="0" data-in="${k}" value="${v}"></label>${btn('+', 'step', k + ':1')}</div>`).join('')}
+      return `<h1>${L('Serie lista', 'Set done')}</h1><p class="mut">${exName(e.id)}. ${L('Duró', 'It took')} ${clock(w.took)}.</p><div class="dial" data-css="transform:rotate(${w.kg * 8}deg)"></div>
+      ${[['kg', `${weightLabel(e.id)} (${S.unit})`, toShow(w.kg)], ['reps', kind(e.id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), w.reps]].map(([k, t, v]) => `<div class="card row">${btn('-', 'step', k + ':-1')}<label>${t}<input class="num" data-css="text-align:center" type="number" inputmode="decimal" min="0" data-in="${k}" value="${v}"></label>${btn('+', 'step', k + ':1')}</div>`).join('')}
       <button class="switch${w.warm ? ' yes' : ''}" data-a="warm" role="switch" aria-checked="${!!w.warm}"><span>${L('Fue de calentamiento (no cuenta)', 'Warm-up set (does not count)')}</span><i></i></button>
       <b>${L('¿Llegaste al fallo?', 'Did you reach failure?')}</b><div class="row">${btn(L('Me sobraron', 'Had more left'), 'fail', '', w.fail ? 'grow' : 'on grow')}${btn(L('Sí, fallo', 'Yes, failure'), 'fail', '1', w.fail ? 'on grow' : 'grow')}</div>${btn(L('Guardar y descansar', 'Save and rest'), 'logged', '', 'cta')}`;
     }
     const last = sets(e.id).at(-1);
-    return `${top}${miniPlayer()}<div class="card" style="display:flex;justify-content:center">${fig(e.id, 280)}</div><h1>${exName(e.id)}</h1><div class="mut">${L('Serie', 'Set')} ${done + 1} ${L('de', 'of')} ${e.sets}. ${L('Meta', 'Target')}: ${esc(e.reps)}</div>${bars}
+    return `${top}${miniPlayer()}<div class="card" data-css="display:flex;justify-content:center">${fig(e.id, 280)}</div><h1>${exName(e.id)}</h1><div class="mut">${L('Serie', 'Set')} ${done + 1} ${L('de', 'of')} ${e.sets}. ${L('Meta', 'Target')}: ${esc(e.reps)}</div>${bars}
     <div class="card"><div class="mut">${L('La vez pasada', 'Last time')}</div><div class="num">${last ? say(last) : L('Primera vez', 'First time')}</div></div>
     ${w.sets.length ? `<button data-a="review">${L('Corregir series de hoy', 'Fix today’s sets')} (${w.sets.length})</button>` : ''}
     ${w.phase === 'set' ? `<div class="num huge" data-since="${w.t}">00:00</div>${btn(L('Terminé la serie', 'Set done'), 'done', '', 'cta')}` : btn(L('Empezar serie', 'Start set'), 'go', '', 'cta')}
     ${btn(L('Ver cómo se hace', 'See how to do it'), 'how', e.id)}<div class="row">${btn(L('Cambiar', 'Swap'), 'swap', '', 'grow')}${btn(L('Más tarde', 'Later'), 'later', '', 'grow')}${btn(L('Saltar', 'Skip'), 'skip', '', 'grow')}</div>`;
   },
 
-  summary: () => `<div class="stamp">${mascot(170)}</div><h1 style="text-align:center">${ui.prs.length ? L('Récord nuevo', 'New record') : L('Entreno guardado', 'Workout saved')}</h1>
+  summary: () => `<div class="stamp">${mascot(170)}</div><h1 data-css="text-align:center">${ui.prs.length ? L('Récord nuevo', 'New record') : L('Entreno guardado', 'Workout saved')}</h1>
     <div class="hero"><div class="num huge">${clock(ui.sum.secs)}</div><b>${ui.sum.sets.filter((x) => !x.warm).length} ${L('series', 'sets')}, ${Math.round(toShow(ui.sum.sets.reduce((a, x) => a + (x.warm || kind(x.id) === 'time' ? 0 : x.kg * x.reps * (perHand(x.id) ? 2 : 1)), 0)))} ${S.unit} ${L('movidos', 'moved')}</b></div>
     ${ui.prs.map((id) => `<div class="card"><span class="tag">PR</span> <b>${exName(id)}</b></div>`).join('')}${btn(L('Listo', 'Done'), 'view', 'today', 'cta')}`,
 
@@ -264,7 +264,7 @@ const VIEWS = {
   settings: () => {
     const pair = (title, a, opts, cur) => `<div class="card"><h2>${title}</h2><div class="seg">${opts.map(([v, t]) => btn(t, a, v, cur === v ? 'on' : '')).join('')}</div></div>`;
     return `<div class="top">${btn('‹', 'view', 'today', 'round')}<h1 class="center">${L('Ajustes', 'Settings')}</h1><span></span></div>${pair(L('Apariencia', 'Appearance'), 'theme', [['oscuro', L('Oscuro', 'Dark')], ['claro', L('Claro', 'Light')]], S.theme)}
-    <div class="card"><b>${L('Tu color', 'Your color')}</b><div class="row">${COLORS.map((c, i) => `<button class="grow" data-a="color" data-v="${i}" aria-label="Color ${i + 1}" style="background:${c};outline:${S.color === i ? '4px solid var(--fg)' : 'none'}"></button>`).join('')}</div></div>
+    <div class="card"><b>${L('Tu color', 'Your color')}</b><div class="row">${COLORS.map((c, i) => `<button class="grow" data-a="color" data-v="${i}" aria-label="Color ${i + 1}" data-css="background:${c};outline:${S.color === i ? '4px solid var(--fg)' : 'none'}"></button>`).join('')}</div></div>
     ${pair(L('Idioma', 'Language'), 'lang', [['es', 'Español'], ['en', 'English']], S.lang)}${pair(L('Unidad', 'Unit'), 'unit', [['kg', 'kg'], ['lb', 'lb']], S.unit)}
     <label>${L('¿Cuándo se vence tu mensualidad?', 'When does your membership expire?')}<input type="date" data-in="due" value="${esc(S.due)}"></label><p class="mut">${L('Te aviso 3 días antes y el mismo día.', 'You get a reminder 3 days before and on the day.')}</p>
     <div class="card"><h2>${L('Tu forma de entrenar', 'How you train')}</h2>${[['notif', L('Avisos con botones fuera de la app', 'Alerts with buttons outside the app')], ['focus', L('Pantalla en negro durante la serie', 'Dark screen during sets')], ['pre', L('Preguntar por el preentreno', 'Ask about pre-workout')], ['vib', L('Vibrar al terminar el descanso', 'Vibrate when rest ends')], ['auto', L('Cerrar la rutina si me voy del gym', 'End workout if I leave the gym')]].map(([k, t]) => `<button class="switch${S.opt[k] ? ' yes' : ''}" data-a="opt" data-v="${k}" role="switch" aria-checked="${S.opt[k]}"><span>${t}</span><i></i></button>`).join('')}</div>
@@ -272,6 +272,8 @@ const VIEWS = {
   },
 };
 
+// La politica de seguridad no permite estilos en el HTML: se aplican desde el codigo.
+const applyCss = (root) => root.querySelectorAll('[data-css]').forEach((el) => { el.style.cssText = el.dataset.css; });
 function render() {
   document.documentElement.dataset.t = S.theme;
   document.documentElement.lang = S.lang;
@@ -283,6 +285,7 @@ function render() {
   const y = window.scrollY;
   $.className = fresh ? 'in' : '';
   $.innerHTML = VIEWS[view]();
+  applyCss($);
   window.scrollTo(0, fresh ? 0 : y);
   shown = key;
   tick();
@@ -302,7 +305,7 @@ function queue() {
   w.ex.slice(w.i).forEach((e) => {
     const done = doneSets(w, e.slot), k = kind(e.id);
     const prev = w.sets.filter((x) => x.id === e.id).at(-1) || sets(e.id).at(-1);
-    for (let n = done; n < e.sets; n++) out.push({ slot: e.slot, id: e.id, name: L(exo(e.id).es, exo(e.id).en), n: n + 1, of: +e.sets, rest: +e.rest || 0, weight: toShow(prev?.kg ?? (k === 'w' ? 20 : 0)), reps: prev?.reps ?? (parseInt(e.reps, 10) || 10), kind: k, label: say({ id: e.id, kg: prev?.kg ?? (k === 'w' ? 20 : 0), reps: prev?.reps ?? (parseInt(e.reps, 10) || 10) }) });
+    for (let n = done; n < e.sets; n++) out.push({ slot: e.slot, id: e.id, name: L(exo(e.id).es, exo(e.id).en), n: n + 1, of: +e.sets, rest: +e.rest || 0, weight: toShow(prev?.kg ?? (k === 'w' ? 20 : 0)), reps: prev?.reps ?? (Number.parseInt(e.reps, 10) || 10), kind: k, label: say({ id: e.id, kg: prev?.kg ?? (k === 'w' ? 20 : 0), reps: prev?.reps ?? (Number.parseInt(e.reps, 10) || 10) }) });
   });
   return out;
 }
@@ -435,7 +438,7 @@ const ACTIONS = {
     ui.focus = false;
     const w = S.live, id = w.ex[w.i].id, prev = w.sets.filter((s) => s.id === id).at(-1) || sets(id).at(-1);
     const took = (Date.now() - w.t) / 1000, k = kind(id);
-    Object.assign(w, { phase: 'log', took, kg: prev?.kg ?? (k === 'w' ? 20 : 0), reps: k === 'time' ? Math.round(took) : prev?.reps ?? (parseInt(w.ex[w.i].reps, 10) || 10), fail: false, warm: false });
+    Object.assign(w, { phase: 'log', took, kg: prev?.kg ?? (k === 'w' ? 20 : 0), reps: k === 'time' ? Math.round(took) : prev?.reps ?? (Number.parseInt(w.ex[w.i].reps, 10) || 10), fail: false, warm: false });
   },
   step: (a) => { const [k, dir] = a.split(':'); const w = S.live; if (k === 'kg') w.kg = Math.max(0, toKg(toShow(w.kg) + dir * (S.unit === 'kg' ? 2.5 : 5))); else w.reps = Math.max(0, w.reps + dir * (kind(w.ex[w.i].id) === 'time' ? 5 : 1)); },
   fail: (v) => { S.live.fail = !!v; },
@@ -493,7 +496,7 @@ $.addEventListener('click', (ev) => {
 $.addEventListener('input', (ev) => {
   const k = ev.target.dataset.in, v = ev.target.value;
   if (!k) return;
-  if (k === 'q' || k === 'm') { ui[k] = v; document.getElementById('list').innerHTML = library(); return; }
+  if (k === 'q' || k === 'm') { ui[k] = v; const list = document.getElementById('list'); list.innerHTML = library(); applyCss(list); return; }
   if (k === 'chart') { ui.ex = v; render(); return; }
   if (k === 'radius') { if (S.gym) S.gym.radius = +v; else S.gym = null; save(); return; }
   if (k === 'link') { S.music.link = v.trim(); save(); return; }
