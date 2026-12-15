@@ -1,7 +1,13 @@
 package com.forja.gym;
 
 import android.Manifest;
+import android.content.ClipData;
 import android.content.ComponentName;
+import android.util.Base64;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
@@ -212,6 +218,35 @@ public class ForjaPlugin extends Plugin {
             call.resolve(new JSObject().put("events", Session.takeEvents(getContext())));
         } catch (Exception e) {
             call.reject("events");
+        }
+    }
+
+    @PluginMethod
+    public void widget(PluginCall call) {
+        TodayWidget.save(getContext(), call.getString("title", "Forja"), call.getString("lines", ""), call.getString("color", "#FF5A2C"));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void shareImage(PluginCall call) {
+        try {
+            byte[] png = Base64.decode(call.getString("data", ""), Base64.DEFAULT);
+            File dir = new File(getContext().getCacheDir(), "share");
+            if (!dir.isDirectory() && !dir.mkdirs()) {
+                call.reject("share");
+                return;
+            }
+            File file = new File(dir, "forja-semana.png");
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(png);
+            }
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+            Intent send = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri("", uri));
+            getActivity().startActivity(Intent.createChooser(send, null));
+            call.resolve();
+        } catch (IOException | IllegalArgumentException e) {
+            call.reject("share");
         }
     }
 

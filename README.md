@@ -18,6 +18,8 @@ App de gimnasio para Android. No necesita cuenta y tus datos se quedan en tu cel
 - **Llegada al gym:** el tiempo arranca solo y se descarta si sales antes de 1 minuto.
 - **Música:** controles, volumen con un disco giratorio y playlists guardadas con *Compartir*.
 - **Progreso:** fuerza máxima estimada, historial, preentreno y aviso de mensualidad.
+- **Calculadora de discos** y aviso de cuándo subir peso.
+- **Widget**, resumen semanal para compartir y peso corporal.
 - Modo claro y oscuro, cinco colores, kg o lb.
 
 ### Instalar

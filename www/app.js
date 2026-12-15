@@ -98,6 +98,16 @@ const perHand = (id) => raw(id).endsWith('2') && kind(id) === 'w';
 const score = (x) => (kind(x.id) === 'w' ? e1rm(x) : x.reps);
 const weightLabel = (id) => (kind(id) === 'bw' ? L('Peso extra', 'Added weight') : perHand(id) ? L('Peso de cada mancuerna', 'Weight per dumbbell') : L('Peso', 'Weight'));
 const say = (x) => { const k = kind(x.id), kg = `${toShow(x.kg)} ${S.unit}`; if (k === 'time') return `${x.reps} s${x.kg ? ' + ' + kg : ''}`; if (k === 'bw') return `${x.reps} reps${x.kg ? ' + ' + kg : ''}`; return `${kg}${perHand(x.id) ? L(' c/u', ' each') : ''} x ${x.reps}`; };
+// Si la ultima vez completaste todo sin fallo y en el tope de repeticiones, toca subir.
+function suggest(e) {
+  if (kind(e.id) !== 'w') return null;
+  const rec = [...S.history].reverse().find((h) => h.sets.some((x) => x.id === e.id && !x.warm));
+  const list = rec?.sets.filter((x) => x.id === e.id && !x.warm) || [];
+  const top = Math.max(...(String(e.reps).match(/\d+/g) || [0]).map(Number));
+  const kg = Math.max(0, ...list.map((x) => x.kg));
+  if (!top || list.length < e.sets || list.some((x) => x.fail || x.reps < top || x.kg < kg)) return null;
+  return toKg(toShow(kg) + (S.unit === 'kg' ? 2.5 : 5));
+}
 const doneSets = (w, slot) => w.sets.filter((x) => x.slot === slot && !x.warm).length;
 const fields = (k, x, id, attr) => [['kg', `${weightLabel(id)} (${S.unit})`, toShow(x.kg)], ['reps', kind(id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), x.reps]].map(([f, t, v]) => `<label>${t}<input type="number" inputmode="decimal" min="0" data-in="${attr}:${k}:${f}" value="${v}"></label>`).join('');
 
@@ -134,6 +144,51 @@ function library() {
   return `<div class="grid">${found.slice(0, 40).map((e) => tile(e.id, (mine.has(e.id) ? L('Mío, ', 'Mine, ') : '') + muscle(e.m), 'chose', e.id)).join('')}</div><p class="mut center">${found.length === 1 ? L('1 ejercicio.', '1 exercise.') : found.length + ' ' + L('ejercicios. Escribe para buscar.', 'exercises. Type to search.')}</p>`;
 }
 
+function load(target) {
+  const lb = S.unit === 'lb', bar = S.bar?.[S.unit] ?? (lb ? 45 : 20), side = [];
+  let rest = Math.max(0, (target - bar) / 2);
+  (lb ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25]).forEach((p) => { while (rest >= p - 1e-9) { side.push(p); rest -= p; } });
+  return { side, bar, got: +(bar + side.reduce((x, y) => x + y, 0) * 2).toFixed(2) };
+}
+function plateDraw(side, got, bar) {
+  const lb = S.unit === 'lb', max = lb ? 45 : 25;
+  const tone = (p) => ({ 25: '#D7261E', 20: '#1F5FD0', 15: '#F0B41C', 10: '#1F9D55', 45: '#1F5FD0', 35: '#F0B41C' }[p] || '#777A86');
+  let x = 70;
+  const discs = side.slice(0, 9).map((p) => { const h = 50 + 90 * p / max, r = `<rect x="${x}" y="${80 - h / 2}" width="24" height="${h}" rx="6" fill="${tone(p)}"/><text x="${x + 12}" y="84" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${p}</text>`; x += 28; return r; }).join('');
+  return `<svg width="100%" viewBox="0 0 340 160" aria-hidden="true"><rect x="0" y="74" width="340" height="12" rx="6" fill="var(--eq)"/><rect x="52" y="58" width="14" height="44" rx="4" fill="var(--eq)"/>${discs}</svg>
+  <p class="center"><b>${L('En cada lado', 'On each side')}: ${side.join(' + ') || L('nada, solo la barra', 'nothing, just the bar')}</b></p><p class="mut center">${L('Total', 'Total')}: ${got} ${S.unit}${got !== +ui.target ? ' · ' + (ui.target < bar ? L('es menos que la barra', 'less than the bar') : L('lo más cercano con esos discos', 'closest with those plates')) : ''}</p>`;
+}
+function bodyCard() {
+  const list = S.body || [], vals = list.slice(-20).map((x) => toShow(x.kg));
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const line = vals.map((v, i) => `${vals.length === 1 ? 170 : 8 + i * 324 / (vals.length - 1)},${80 - (v - min) / (max - min || 1) * 68}`).join(' ');
+  return `<div class="card"><h2>${L('Tu peso corporal', 'Your body weight')}</h2>${vals.length ? `<div class="num center">${vals.at(-1)} ${S.unit}</div><svg class="chart" width="100%" viewBox="0 0 340 90" role="img" aria-label="${L('Peso corporal', 'Body weight')}"><polyline points="${line}" fill="none" stroke="var(--actx)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${vals.length === 1 ? '<circle cx="170" cy="80" r="6" fill="var(--fg)"/>' : ''}</svg>` : `<p class="mut center">${L('Anótalo de vez en cuando y aquí ves cómo cambia.', 'Log it now and then to see the trend.')}</p>`}<div class="row"><input id="body" type="number" inputmode="decimal" min="0" placeholder="${S.unit}" aria-label="${L('Peso de hoy', 'Today’s weight')}">${btn(L('Guardar', 'Save'), 'body', '', 'on')}</div></div>`;
+}
+
+// Resumen de los ultimos 7 dias como imagen para historias.
+function weekImage() {
+  const week = S.history.filter((h) => h.date > Date.now() - 7 * 864e5), all7 = week.flatMap((h) => h.sets.filter((x) => !x.warm));
+  const vol = Math.round(toShow(all7.reduce((t, x) => t + (kind(x.id) === 'time' ? 0 : x.kg * x.reps * (perHand(x.id) ? 2 : 1)), 0)));
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const g = cv.getContext('2d'), font = (s) => { g.font = `italic 800 ${s}px "Roboto Condensed", sans-serif`; };
+  g.fillStyle = '#0E0F13'; g.fillRect(0, 0, 1080, 1920);
+  g.fillStyle = COLORS[S.color]; g.fillRect(0, 0, 1080, 24);
+  g.textAlign = 'center'; font(120); g.fillText('FORJA', 540, 230);
+  g.fillStyle = '#A2A4AF'; font(54); g.fillText(L('Mi semana', 'My week'), 540, 310);
+  [[week.length, week.length === 1 ? L('entreno', 'workout') : L('entrenos', 'workouts')], [all7.length, L('series', 'sets')], [`${vol} ${S.unit}`, L('movidos', 'moved')], [`${Math.round(week.reduce((t, h) => t + h.secs, 0) / 60)} min`, L('en el gym', 'at the gym')]].forEach(([n, t], i) => {
+    const y = 560 + i * 300;
+    g.fillStyle = COLORS[S.color]; font(170); g.fillText(String(n), 540, y, 980);
+    g.fillStyle = '#F4F4F6'; font(52); g.fillText(t, 540, y + 75);
+  });
+  return cv.toDataURL('image/png');
+}
+function widget() {
+  if (!Plug.Forja?.widget || !S.days.length) return;
+  const d = S.days[S.next % S.days.length];
+  const data = { title: L(d.name.split('|')[0], d.name.split('|')[1] || d.name), lines: d.ex.slice(0, 5).map((e) => `${L(exo(e.id).es, exo(e.id).en)}  ${e.sets} x ${e.reps}`).join('\n'), color: COLORS[S.color] };
+  const key = JSON.stringify(data);
+  if (key !== ui.widget) { ui.widget = key; Plug.Forja.widget(data).catch(() => {}); }
+}
 const howIdx = (id) => (HOW.core[id] ? HOW.core[id][0] : id.startsWith('db') ? +id.slice(2) : null);
 function demo(id) {
   const i = howIdx(id);
@@ -147,6 +202,13 @@ const VIEWS = {
     const list = rec?.sets || [];
     return `<div class="top"><button class="round" data-a="view" data-v="${ui.rec === 'live' ? 'work' : 'progress'}" aria-label="${L('Volver', 'Back')}">‹</button><h1 class="small">${L('Corregir series', 'Fix sets')}</h1><span></span></div>
     ${list.map((x, i) => `<div class="card"><div class="row"><b class="grow">${exName(x.id)}</b><button class="x" data-a="delset" data-v="${i}" aria-label="${L('Eliminar', 'Delete')}">×</button></div><div class="row">${fields(i, x, x.id, 'set')}</div><button class="switch${x.warm ? ' yes' : ''}" data-a="setwarm" data-v="${i}" role="switch" aria-checked="${!!x.warm}"><span>${L('Calentamiento', 'Warm-up')}</span><i></i></button></div>`).join('') || `<p class="mut center">${L('No hay series.', 'No sets.')}</p>`}`;
+  },
+  plates: () => {
+    const lb = S.unit === 'lb', { side, got, bar } = load(ui.target);
+    return `<div class="top"><button class="round" data-a="view" data-v="${esc(ui.back)}" aria-label="${L('Volver', 'Back')}">‹</button><h1 class="small">${L('Discos', 'Plates')}</h1><span></span></div>
+    <label>${L('Peso total que quieres', 'Total weight you want')} (${S.unit})<input class="num" type="number" inputmode="decimal" data-in="target" value="${ui.target}"></label>
+    <div class="card"><h2>${L('Peso de la barra', 'Bar weight')}</h2><div class="seg">${(lb ? [45, 35, 15] : [20, 15, 10]).map((b) => btn(`${b} ${S.unit}`, 'bar', b, b === bar ? 'on' : '')).join('')}</div></div>
+    <div id="plates">${plateDraw(side, got, bar)}</div>`;
   },
   how: () => {
     const id = ui.how, i = howIdx(id);
@@ -222,6 +284,9 @@ const VIEWS = {
     const last = sets(e.id).at(-1);
     return `${top}${miniPlayer()}<div class="card" data-css="display:flex;justify-content:center">${fig(e.id, 280)}</div><h1>${exName(e.id)}</h1><div class="mut">${L('Serie', 'Set')} ${done + 1} ${L('de', 'of')} ${e.sets}. ${L('Meta', 'Target')}: ${esc(e.reps)}</div>${bars}
     <div class="card"><div class="mut">${L('La vez pasada', 'Last time')}</div><div class="num">${last ? say(last) : L('Primera vez', 'First time')}</div></div>
+    ${!done && suggest(e) !== null && w.up?.[e.slot] === undefined ? `<div class="card center"><span class="tag">${L('Hora de subir', 'Time to go up')}</span><p>${L('La última vez lo completaste sin fallar. Hoy prueba con', 'Last time you hit every rep. Today try')} <b>${toShow(suggest(e))} ${S.unit}</b></p><div class="seg">${btn(L('Usar ese peso', 'Use it'), 'raise', '1', 'on')}${btn(L('Hoy no', 'Not today'), 'raise', '')}</div></div>` : ''}
+    ${w.up?.[e.slot] ? `<p class="center"><span class="tag">${L('Hoy', 'Today')}: ${toShow(w.up[e.slot])} ${S.unit}</span></p>` : ''}
+    ${kind(e.id) === 'w' && !perHand(e.id) ? btn(L('¿Qué discos pongo?', 'Which plates?'), 'plates', toShow(w.up?.[e.slot] || last?.kg || 20)) : ''}
     ${w.sets.length ? `<button data-a="review">${L('Corregir series de hoy', 'Fix today’s sets')} (${w.sets.length})</button>` : ''}
     ${w.phase === 'set' ? `<div class="num huge" data-since="${w.t}">00:00</div>${btn(L('Terminé la serie', 'Set done'), 'done', '', 'cta')}` : btn(L('Empezar serie', 'Start set'), 'go', '', 'cta')}
     ${btn(L('Ver cómo se hace', 'See how to do it'), 'how', e.id)}<div class="row">${btn(L('Cambiar', 'Swap'), 'swap', '', 'grow')}${btn(L('Más tarde', 'Later'), 'later', '', 'grow')}${btn(L('Saltar', 'Skip'), 'skip', '', 'grow')}</div>`;
@@ -247,10 +312,10 @@ const VIEWS = {
 
   progress: () => {
     const month = Date.now() - 30 * 864e5, recent = S.history.filter((h) => h.date > month);
-    const extra = `<div class="card"><h2>${L('Preentreno, últimos 30 días', 'Pre-workout, last 30 days')}</h2><div class="num center">${recent.filter((h) => h.pre).length} ${L('de', 'of')} ${recent.length}</div><div class="mut center">${L('En total', 'All time')}: ${S.history.filter((h) => h.pre).length}</div></div>
+    const extra = `${btn(L('Compartir mi semana', 'Share my week'), 'share', '', 'cta')}${bodyCard()}<div class="card"><h2>${L('Preentreno, últimos 30 días', 'Pre-workout, last 30 days')}</h2><div class="num center">${recent.filter((h) => h.pre).length} ${L('de', 'of')} ${recent.length}</div><div class="mut center">${L('En total', 'All time')}: ${S.history.filter((h) => h.pre).length}</div></div>
     <div class="card"><h2>${L('Últimos entrenos', 'Recent workouts')}</h2>${S.history.slice(-10).reverse().map((h) => `<div class="hist"><span><b>${new Date(h.date).toLocaleDateString(S.lang, { weekday: 'short', day: 'numeric', month: 'short' })}</b><small>${clock(h.secs)}, ${h.sets.filter((x) => !x.warm).length} ${L('series', 'sets')}${h.pre ? ', ' + L('con preentreno', 'with pre-workout') : ''}</small></span><button data-a="openwork" data-v="${h.date}">${L('Corregir', 'Edit')}</button><button class="x" data-a="delwork" data-v="${h.date}" aria-label="${L('Eliminar', 'Delete')}">×</button></div>`).join('')}</div>`;
     const ids = [...new Set(S.history.flatMap((h) => h.sets.map((x) => x.id)))];
-    if (!ids.length) return `<h1>${L('Tu fuerza', 'Your strength')}</h1>${talk(L('Todavía no hay datos. Termina un entreno y aquí se ve cuánto subes.', 'No data yet. Finish a workout and your gains show up here.'))}${nav()}`;
+    if (!ids.length) return `<h1>${L('Tu fuerza', 'Your strength')}</h1>${talk(L('Todavía no hay datos. Termina un entreno y aquí se ve cuánto subes.', 'No data yet. Finish a workout and your gains show up here.'))}${bodyCard()}${nav()}`;
     const id = ids.includes(ui.ex) ? ui.ex : ids[0];
     const pts = S.history.map((h) => Math.max(-1, ...h.sets.filter((x) => x.id === id && !x.warm).map(score))).filter((v) => v >= 0);
     if (!pts.length) pts.push(0);
@@ -286,6 +351,7 @@ function render() {
   $.className = fresh ? 'in' : '';
   $.innerHTML = VIEWS[view]();
   applyCss($);
+  widget();
   window.scrollTo(0, fresh ? 0 : y);
   shown = key;
   tick();
@@ -304,7 +370,8 @@ function queue() {
   const w = S.live, out = [];
   w.ex.slice(w.i).forEach((e) => {
     const done = doneSets(w, e.slot), k = kind(e.id);
-    const prev = w.sets.filter((x) => x.id === e.id).at(-1) || sets(e.id).at(-1);
+    const last = w.sets.filter((x) => x.id === e.id).at(-1) || sets(e.id).at(-1);
+    const prev = !done && w.up?.[e.slot] ? { ...last, kg: w.up[e.slot], reps: last?.reps } : last;
     for (let n = done; n < e.sets; n++) out.push({ slot: e.slot, id: e.id, name: L(exo(e.id).es, exo(e.id).en), n: n + 1, of: +e.sets, rest: +e.rest || 0, weight: toShow(prev?.kg ?? (k === 'w' ? 20 : 0)), reps: prev?.reps ?? (Number.parseInt(e.reps, 10) || 10), kind: k, label: say({ id: e.id, kg: prev?.kg ?? (k === 'w' ? 20 : 0), reps: prev?.reps ?? (Number.parseInt(e.reps, 10) || 10) }) });
   });
   return out;
@@ -425,6 +492,20 @@ const ACTIONS = {
   seeprog: (id) => { ui.ex = id; view = 'progress'; },
   stopgym: () => { S.stopped = ui.since; },
   opt: (k) => { S.opt[k] = !S.opt[k]; if (k === 'notif') pushSession(); if (k === 'auto') syncGym().catch(() => {}); },
+  raise: (v) => { const w = S.live, e = w.ex[w.i]; (w.up ||= {})[e.slot] = v ? suggest(e) : 0; },
+  plates: (v) => { ui.target = +v; ui.back = view; view = 'plates'; },
+  bar: (v) => { (S.bar ||= {})[S.unit] = +v; },
+  body: () => {
+    const v = Number(document.getElementById('body').value);
+    if (!(v > 0 && v < 700)) return;
+    const today = new Date().toDateString();
+    S.body = (S.body || []).filter((x) => new Date(x.date).toDateString() !== today).concat({ date: Date.now(), kg: toKg(v) });
+  },
+  share: () => {
+    const url = weekImage();
+    if (Plug.Forja?.shareImage) { Plug.Forja.shareImage({ data: url.split(',')[1] }).catch(() => window.alert(L('No se pudo compartir.', 'Could not share.'))); return; }
+    const link = document.createElement('a'); link.href = url; link.download = 'forja.png'; link.click();
+  },
   warm: () => { S.live.warm = !S.live.warm; },
   review: () => { ui.rec = 'live'; view = 'edits'; },
   openwork: (date) => { ui.rec = date; view = 'edits'; },
@@ -438,7 +519,8 @@ const ACTIONS = {
     ui.focus = false;
     const w = S.live, id = w.ex[w.i].id, prev = w.sets.filter((s) => s.id === id).at(-1) || sets(id).at(-1);
     const took = (Date.now() - w.t) / 1000, k = kind(id);
-    Object.assign(w, { phase: 'log', took, kg: prev?.kg ?? (k === 'w' ? 20 : 0), reps: k === 'time' ? Math.round(took) : prev?.reps ?? (Number.parseInt(w.ex[w.i].reps, 10) || 10), fail: false, warm: false });
+    const up = !w.sets.some((x) => x.id === id && !x.warm) && w.up?.[w.ex[w.i].slot];
+    Object.assign(w, { phase: 'log', took, kg: up || (prev?.kg ?? (k === 'w' ? 20 : 0)), reps: k === 'time' ? Math.round(took) : prev?.reps ?? (Number.parseInt(w.ex[w.i].reps, 10) || 10), fail: false, warm: false });
   },
   step: (a) => { const [k, dir] = a.split(':'); const w = S.live; if (k === 'kg') w.kg = Math.max(0, toKg(toShow(w.kg) + dir * (S.unit === 'kg' ? 2.5 : 5))); else w.reps = Math.max(0, w.reps + dir * (kind(w.ex[w.i].id) === 'time' ? 5 : 1)); },
   fail: (v) => { S.live.fail = !!v; },
@@ -505,6 +587,12 @@ $.addEventListener('input', (ev) => {
     const [, i, f] = k.split(':'), x = (ui.rec === 'live' ? S.live : S.history.find((h) => String(h.date) === ui.rec)).sets[i];
     if (f === 'kg') x.kg = Math.max(0, toKg(+v || 0)); else x.reps = Math.max(0, Math.round(+v || 0));
     save(); return;
+  }
+  if (k === 'target') {
+    ui.target = +v || 0;
+    const { side, got, bar } = load(ui.target);
+    document.getElementById('plates').innerHTML = plateDraw(side, got, bar);
+    return;
   }
   if (k === 'kg') S.live.kg = Math.max(0, toKg(+v || 0));
   else if (k === 'reps') S.live.reps = Math.max(0, Math.round(+v || 0));

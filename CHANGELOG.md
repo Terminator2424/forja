@@ -1,5 +1,8 @@
 # Cambios / Changelog
 
+## 0.7.0
+- Calculadora de discos, sugerencia de peso, widget, resumen semanal y peso corporal / Plate calculator, weight suggestion, widget, weekly recap, body weight
+
 ## 0.6.1
 - Correcciones de seguridad y calidad reportadas por SonarCloud / Security and quality fixes
 
