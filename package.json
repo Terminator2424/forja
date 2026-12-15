@@ -1,7 +1,8 @@
 {
   "name": "forja",
-  "version": "0.3.0",
+  "version": "0.6.0",
   "private": true,
+  "license": "MIT",
   "description": "Forja: rutinas, series, descansos y progreso de fuerza / gym tracker (ES/EN)",
   "license": "MIT",
   "scripts": {

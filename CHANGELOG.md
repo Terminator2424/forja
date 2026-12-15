@@ -1,0 +1,19 @@
+# Cambios / Changelog
+
+## 0.6.0
+- Corregir series, calentamiento, ejercicios sin peso o por tiempo, peso por mancuerna y cierre al salir del gym / Edit sets, warm-ups, bodyweight and timed exercises, per-dumbbell weight, auto close
+
+## 0.5.0
+- Notificación con botones durante la rutina / Actionable workout notification
+- Icono y pantalla de inicio propios / App icon and splash screen
+- Fotos y pasos de los ejercicios / Exercise photos and steps
+- Opciones para cada forma de entrenar / Per-user workout options
+
+## 0.3.0
+- Rediseño, disco de volumen, modo concentración / Redesign, volume record, focus mode
+
+## 0.2.0
+- Gimnasio por ubicación, música, preentreno, mensualidad / Geofence, music, pre-workout, membership
+
+## 0.1.0
+- Primera versión / First version

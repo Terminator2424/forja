@@ -3,3 +3,4 @@
 *.jar binary
 *.png binary
 *.bat text eol=crlf
+*.webp binary

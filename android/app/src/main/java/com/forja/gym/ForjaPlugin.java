@@ -92,6 +92,7 @@ public class ForjaPlugin extends Plugin {
             .putString("title", call.getString("title", "Forja")).putString("body", call.getString("body", ""))
             .putBoolean("autoplay", call.getBoolean("autoplay", false))
             .putString("link", call.getString("link", ""))
+            .putBoolean("autoclose", call.getBoolean("autoclose", true))
             .apply();
         Gym.register(getContext(), v -> call.resolve(), e -> call.reject("geofence"));
     }
@@ -191,6 +192,27 @@ public class ForjaPlugin extends Plugin {
         double level = Math.max(0, Math.min(1, call.getDouble("level", 0.5)));
         audio.setStreamVolume(AudioManager.STREAM_MUSIC, (int) Math.round(level * audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0);
         call.resolve();
+    }
+
+    @PluginMethod
+    public void session(PluginCall call) {
+        Session.save(getContext(), call.getData());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void endSession(PluginCall call) {
+        Session.end(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void takeEvents(PluginCall call) {
+        try {
+            call.resolve(new JSObject().put("events", Session.takeEvents(getContext())));
+        } catch (Exception e) {
+            call.reject("events");
+        }
     }
 
     @PluginMethod

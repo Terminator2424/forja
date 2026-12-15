@@ -23,6 +23,8 @@ public class GeoReceiver extends BroadcastReceiver {
         SharedPreferences p = Gym.prefs(c);
         int type = event.getGeofenceTransition();
         if (type == Geofence.GEOFENCE_TRANSITION_EXIT) {
+            // Solo cuenta como salida si la llegada ya estaba confirmada.
+            if (p.getBoolean("confirmed", false) && p.getBoolean("autoclose", true)) Session.leaving(c);
             p.edit().remove("since").remove("confirmed").apply();
             return;
         }
