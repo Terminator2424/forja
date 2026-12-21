@@ -1,5 +1,10 @@
 # Cambios / Changelog
 
+## 0.7.1
+- La lista de ejercicios y la rutina muestran la foto real de cada ejercicio, no solo el nombre.
+- Los campos de series, repeticiones, descanso y peso solo aceptan números.
+- Pantalla de rutina con más espacio entre bloques y campos.
+
 ## 0.7.0
 - Calculadora de discos, sugerencia de peso, widget, resumen semanal y peso corporal / Plate calculator, weight suggestion, widget, weekly recap, body weight
 

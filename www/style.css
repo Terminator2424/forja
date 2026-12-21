@@ -91,3 +91,13 @@ h1.small{font-size:24px}.steps{margin:0;padding-left:22px;line-height:1.5}.steps
 .switch i{flex:none;width:46px;height:28px;border-radius:14px;background:var(--card2);position:relative;transition:background .25s}
 .switch i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--fg);transition:transform .25s}
 .switch.yes i{background:var(--ac)}.switch.yes i::after{transform:translateX(18px);background:#101114}
+
+.tile .ph{width:100%;height:100%;object-fit:cover;border-radius:16px;background:var(--card2)}
+.tile .art{width:100%}
+.card.ex .ph.mini{width:64px;min-width:64px;height:64px;border-radius:14px;flex:none;object-fit:cover}
+.stack{display:flex;flex-direction:column;gap:18px}
+.stack .row{gap:12px}.stack .wrap{gap:10px}
+.card.ex{display:flex;flex-direction:column;gap:16px;padding:18px}
+.card.ex .row{gap:12px;align-items:flex-end}.card.ex .row:first-child{align-items:center}
+.card.ex label{gap:8px}
+.card.ex button{min-height:42px;padding:6px 14px}

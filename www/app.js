@@ -109,13 +109,17 @@ function suggest(e) {
   return toKg(toShow(kg) + (S.unit === 'kg' ? 2.5 : 5));
 }
 const doneSets = (w, slot) => w.sets.filter((x) => x.slot === slot && !x.warm).length;
-const fields = (k, x, id, attr) => [['kg', `${weightLabel(id)} (${S.unit})`, toShow(x.kg)], ['reps', kind(id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), x.reps]].map(([f, t, v]) => `<label>${t}<input type="number" inputmode="decimal" min="0" data-in="${attr}:${k}:${f}" value="${v}"></label>`).join('');
+const fields = (k, x, id, attr) => [['kg', `${weightLabel(id)} (${S.unit})`, toShow(x.kg)], ['reps', kind(id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), x.reps]].map(([f, t, v]) => `<label>${t}<input type="number" inputmode="decimal" min="0" data-num="dec" data-in="${attr}:${k}:${f}" value="${v}"></label>`).join('');
 
 function fig(id, w) {
   const key = SILMAP[id], label = `role="img" aria-label="${exName(id)}"`;
   if (!key) return `<svg class="fig" width="${w * .8}" height="${w}" viewBox="45 6 90 152" ${label}>${MAP[exo(id).m] || MAP.other}</svg>`;
   return `<svg class="fig" width="${w}" height="${w * 150 / 170}" viewBox="6 4 170 150" ${label}>${SIL[key]}</svg>`;
 }
+const thumb = (id, w, tall) => {
+  const i = howIdx(id);
+  return i !== null && HOW.photo[i] ? `<img class="ph" loading="lazy" decoding="async" src="fotos/${i}_0.webp" alt="${exName(id)}">` : fig(id, w);
+};
 const mascot = (s = 64) => `<svg class="mascot" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">
 <path d="M31 42C24 8 76 8 69 42" fill="none" stroke="var(--fg)" stroke-width="10" stroke-linecap="round"/>
 <path d="M17 66Q3 62 8 47M83 66Q97 62 92 47" fill="none" stroke="var(--ac)" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="45" r="6" fill="var(--ac)"/><circle cx="92" cy="45" r="6" fill="var(--ac)"/>
@@ -135,7 +139,7 @@ const bars = () => `<div class="eq${ui.now?.playing ? ' playing' : ''}" aria-hid
 const miniPlayer = () => `<div class="mini"><button class="title" data-a="view" data-v="music"><b>${esc(ui.now?.title || L('Tu música', 'Your music'))}</b><small>${esc(ui.now?.artist || L('Toca para elegir', 'Tap to choose'))}</small></button>${player()}</div>`;
 const icon = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg><br>`;
 const nav = () => `<nav>${[['today', L('Hoy', 'Today')], ['library', L('Ejercicios', 'Exercises')], ['go', L('Dale', 'Go')], ['music', L('Música', 'Music')], ['progress', L('Fuerza', 'Strength')]].map(([v, t]) => (v === 'go' ? btn(icon('go') + t, 'start', '', 'go') : btn(icon(v) + t, 'view', v, view === v ? 'sel' : ''))).join('')}</nav>`;
-const tile = (id, sub, a, arg) => `<div class="tile"><button data-a="${a}" data-v="${esc(arg)}"><span class="art">${fig(id, SILMAP[id] ? 118 : 96)}</span><b>${exName(id)}</b><small>${sub}</small></button>${a === 'chose' && S.custom.some((c) => c.id === id) ? `<button class="x" data-a="delex" data-v="${esc(id)}" aria-label="${L('Eliminar', 'Delete')}">×</button>` : ''}</div>`;
+const tile = (id, sub, a, arg) => `<div class="tile"><button data-a="${a}" data-v="${esc(arg)}"><span class="art">${thumb(id, SILMAP[id] ? 118 : 96)}</span><b>${exName(id)}</b><small>${sub}</small></button>${a === 'chose' && S.custom.some((c) => c.id === id) ? `<button class="x" data-a="delex" data-v="${esc(id)}" aria-label="${L('Eliminar', 'Delete')}">×</button>` : ''}</div>`;
 function library() {
   const q = ui.q.toLowerCase();
   const mine = new Set(S.custom.map((c) => c.id));
@@ -302,12 +306,12 @@ const VIEWS = {
 
   edit: () => {
     const day = S.days[ui.day] || S.days[0];
-    const field = (i, k, t, v, type = 'text') => `<label>${t}<input data-in="ex:${i}:${k}" type="${type}" value="${esc(v)}"></label>`;
-    return `<div class="row">${btn(L('Volver', 'Back'), 'view', 'today')}<h1 class="grow">${L('Tu rutina', 'Your routine')}</h1></div>
+    const field = (i, k, t, v, num) => `<label>${t}<input data-in="ex:${i}:${k}" data-num="${num}" type="text" inputmode="${num === 'reps' ? 'text' : 'numeric'}" autocomplete="off" value="${esc(v)}"></label>`;
+    return `<section class="stack"><div class="row">${btn(L('Volver', 'Back'), 'view', 'today')}<h1 class="grow">${L('Tu rutina', 'Your routine')}</h1></div>
     <div class="wrap">${S.days.map((x, i) => btn(dayName(x.name), 'day', i, i === ui.day ? 'on' : '')).join('')}${S.days.length < 7 ? btn('+', 'addday') : ''}</div>
     <label>${L('Nombre del día', 'Day name')}<input data-in="dayname" value="${dayName(day.name)}"></label>
-    ${day.ex.map((e, i) => `<div class="card"><div class="row"><b class="grow">${exName(e.id)}</b>${btn(L('Subir', 'Up'), 'up', i)}${btn(L('Quitar', 'Remove'), 'del', i)}</div><div class="row">${field(i, 'sets', L('Series', 'Sets'), e.sets, 'number')}${field(i, 'reps', 'Reps', e.reps)}${field(i, 'rest', L('Descanso (s)', 'Rest (s)'), e.rest, 'number')}</div></div>`).join('')}
-    ${btn(L('Agregar ejercicio', 'Add exercise'), 'add', '', 'cta')}${S.days.length > 1 ? btn(L('Borrar este día', 'Delete this day'), 'delday') : ''}${btn(L('Cambiar de plantilla', 'Change template'), 'view', 'welcome')}`;
+    ${day.ex.map((e, i) => `<div class="card ex"><div class="row">${thumb(e.id, 56).replace('class="ph"', 'class="ph mini"')}<b class="grow">${exName(e.id)}</b>${btn(L('Subir', 'Up'), 'up', i)}${btn(L('Quitar', 'Remove'), 'del', i)}</div><div class="row">${field(i, 'sets', L('Series', 'Sets'), e.sets, 'int')}${field(i, 'reps', 'Reps', e.reps, 'reps')}${field(i, 'rest', L('Descanso (s)', 'Rest (s)'), e.rest, 'int')}</div></div>`).join('')}
+    ${btn(L('Agregar ejercicio', 'Add exercise'), 'add', '', 'cta')}${S.days.length > 1 ? btn(L('Borrar este día', 'Delete this day'), 'delday') : ''}${btn(L('Cambiar de plantilla', 'Change template'), 'view', 'welcome')}</section>`;
   },
 
   progress: () => {
@@ -575,7 +579,10 @@ $.addEventListener('click', (ev) => {
   ACTIONS[b.dataset.a](b.dataset.v);
   save(); render(); pushSession();
 });
+const CLEAN = { int: /\D/g, reps: /[^0-9-]/g, dec: /[^0-9.,]/g };
 $.addEventListener('input', (ev) => {
+  const kind = ev.target.dataset.num;
+  if (kind && CLEAN[kind]) { const c = ev.target.value.replace(CLEAN[kind], ''); if (c !== ev.target.value) ev.target.value = c; }
   const k = ev.target.dataset.in, v = ev.target.value;
   if (!k) return;
   if (k === 'q' || k === 'm') { ui[k] = v; const list = document.getElementById('list'); list.innerHTML = library(); applyCss(list); return; }
