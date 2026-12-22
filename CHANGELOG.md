@@ -1,5 +1,14 @@
 # Cambios / Changelog
 
+## 0.8.0
+- Diseño nuevo: negro con grano, placas de esquinas cortadas, pincelada roja y tipografía de cartel (Anton y Source Sans 3, licencia OFL).
+- Nuevo emblema e ícono: la pesa rusa cortada por un tajo rojo. Colores nuevos: sangre, óxido, hueso, acero y musgo.
+- Hoy: el día se elige con una tira numerada y el botón dice cuál vas a empezar. Si tenías un entreno sin terminar de otro día, aparece aparte para continuarlo o descartarlo.
+- Cambiar ejercicio: muestra primero los del mismo músculo y luego los parecidos, con foto.
+- Pantalla de enfoque rehecha: serie, meta, la vez pasada y qué sigue.
+- El disco de volumen se cambió por una hoja que se arrastra.
+- En el entreno se ve la foto real con las dos posiciones.
+
 ## 0.7.1
 - La lista de ejercicios y la rutina muestran la foto real de cada ejercicio, no solo el nombre.
 - Los campos de series, repeticiones, descanso y peso solo aceptan números.

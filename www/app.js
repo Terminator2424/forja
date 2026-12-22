@@ -1,8 +1,9 @@
 'use strict';
 const $ = document.getElementById('app');
 const Plug = window.Capacitor?.Plugins || {};
-const COLORS = ['#FF5A2C', '#C8F135', '#3D8BFF', '#B57BFF', '#FF4D94'];
-const DEEP = ['#B83208', '#4F6500', '#1457C4', '#6B2BC4', '#B90F58'];
+const COLORS = ['#D1121E', '#D9692B', '#E6DFCF', '#7FA0B6', '#8AA63C'];
+const DEEP = ['#A50D16', '#A24410', '#2E2B27', '#3B6783', '#52661C'];
+const ONAC = ['#F6F0E4', '#0B0B0B', '#0B0B0B', '#0B0B0B', '#0B0B0B'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const MUS = { chest: ['Pecho', 'Chest'], quadriceps: ['Cuádriceps', 'Quads'], shoulders: ['Hombro', 'Shoulders'], abdominals: ['Abdomen', 'Abs'], hamstrings: ['Femoral', 'Hamstrings'], triceps: ['Tríceps', 'Triceps'], biceps: ['Bíceps', 'Biceps'], lats: ['Dorsal', 'Lats'], 'middle back': ['Espalda media', 'Mid back'], 'lower back': ['Espalda baja', 'Lower back'], calves: ['Pantorrilla', 'Calves'], forearms: ['Antebrazo', 'Forearms'], glutes: ['Glúteo', 'Glutes'], traps: ['Trapecio', 'Traps'], adductors: ['Aductor', 'Adductors'], abductors: ['Abductor', 'Abductors'], neck: ['Cuello', 'Neck'], other: ['Otro', 'Other'] };
@@ -69,9 +70,9 @@ const PLANS = {
 };
 
 const PHRASE = {
-  hi: [['Hágale, que hoy se suma peso.', 'Let’s go. Today we add weight.'], ['El banco no se ocupa solo. Bueno, a veces sí.', 'The bench won’t wait forever.'], ['Calienta primero, héroe.', 'Warm up first, hero.']],
-  rest: [['Toma agua y suelta los hombros.', 'Sip some water, drop your shoulders.'], ['Sin scroll infinito, que se enfría.', 'No endless scrolling, stay warm.'], ['Respira. La siguiente sale mejor.', 'Breathe. The next one is better.']],
-  fail: [['Hasta el fallo. Qué carácter.', 'All the way to failure. Respect.']],
+  hi: [['Hoy se rompe el hierro.', 'Today the iron breaks.'], ['Sin excusas. Sin prisa. Con peso.', 'No excuses. No rush. Add weight.'], ['Calienta primero. Después, a la guerra.', 'Warm up first. Then go to war.']],
+  rest: [['Respira. Suelta los hombros.', 'Breathe. Drop your shoulders.'], ['Toma agua. La siguiente pesa más.', 'Drink water. The next one weighs more.'], ['El scroll puede esperar.', 'The scroll can wait.']],
+  fail: [['Hasta el fallo. Eso es carácter.', 'Right to failure. That is character.']],
 };
 
 const store = { get() { try { return JSON.parse(localStorage.getItem('forja')); } catch { return null; } }, set(v) { try { localStorage.setItem('forja', JSON.stringify(v)); } catch { /* sin espacio */ } } };
@@ -120,27 +121,33 @@ const thumb = (id, w, tall) => {
   const i = howIdx(id);
   return i !== null && HOW.photo[i] ? `<img class="ph" loading="lazy" decoding="async" src="fotos/${i}_0.webp" alt="${exName(id)}">` : fig(id, w);
 };
-const mascot = (s = 64) => `<svg class="mascot" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">
-<path d="M31 42C24 8 76 8 69 42" fill="none" stroke="var(--fg)" stroke-width="10" stroke-linecap="round"/>
-<path d="M17 66Q3 62 8 47M83 66Q97 62 92 47" fill="none" stroke="var(--ac)" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="45" r="6" fill="var(--ac)"/><circle cx="92" cy="45" r="6" fill="var(--ac)"/>
-<path d="M50 30C76 30 87 48 87 64C87 80 77 92 68 93H32C23 92 13 80 13 64C13 48 24 30 50 30Z" fill="var(--ac)"/>
-<path d="M22 55C25 43 34 37 45 36" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
-<path d="M17 50Q50 40 83 50L85 58Q50 48 15 58Z" fill="#fff"/>
-<g class="eyes"><ellipse cx="37" cy="68" rx="7.5" ry="8.5" fill="#fff"/><ellipse cx="63" cy="68" rx="7.5" ry="8.5" fill="#fff"/><circle cx="38.5" cy="69" r="4.5" fill="#101114"/><circle cx="61.5" cy="69" r="4.5" fill="#101114"/><circle cx="40" cy="67" r="1.6" fill="#fff"/><circle cx="63" cy="67" r="1.6" fill="#fff"/></g>
-<path d="M41 80Q50 91 59 80Z" fill="#101114"/><circle cx="26" cy="79" r="4" fill="#fff" opacity=".35"/><circle cx="74" cy="79" r="4" fill="#fff" opacity=".35"/></svg>`;
-const talk = (t) => `<div class="talk">${mascot()}<p>${t}</p></div>`;
+const mascot = (s = 64) => `<svg class="emblem" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M32 40C27 6 73 6 68 40" fill="none" stroke="var(--fg)" stroke-width="9"/><path d="M50 30C78 30 90 48 90 66C90 82 78 94 66 94H34C22 94 10 82 10 66C10 48 22 30 50 30Z" fill="var(--fg)"/><path class="gap" d="M70 0L30 100" stroke-width="17" fill="none"/><path d="M72 2L34 98" stroke="var(--ac)" stroke-width="7" fill="none"/></svg>`;
+const talk = (t) => `<div class="talk"><p>${t}</p></div>`;
 const btn = (label, a, arg = '', cls = '') => `<button class="${cls}" data-a="${a}" data-v="${esc(arg)}">${label}</button>`;
 const ICON = { today: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', library: 'M4 6h16M4 12h16M4 18h10', progress: 'M4 20V10M10 20V4M16 20v-8M22 20H2', settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4', go: 'M8 5l11 7-11 7z', music: 'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z' };
 const ctl = (d) => `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const PLAY = 'M7 4l14 8-14 8z', PAUSE = 'M6 4h4v16H6zM14 4h4v16h-4z', PREV = 'M5 5h2.5v14H5zM20 5v14L8.5 12z', NEXT = 'M16.5 5H19v14h-2.5zM4 5l11.500 7L4 19z';
 const player = (big) => { const on = ui.now?.playing; return `<div class="transport${big ? ' big' : ''}"><button data-a="media" data-v="prev" aria-label="${L('Anterior', 'Previous')}">${ctl(PREV)}</button><button class="pp" data-a="media" data-v="toggle" aria-label="${L('Reproducir o pausar', 'Play or pause')}">${ctl(on ? PAUSE : PLAY)}</button><button data-a="media" data-v="next" aria-label="${L('Siguiente', 'Next')}">${ctl(NEXT)}</button></div>`; };
-const knob = () => `<div class="knob" data-css="--v:${(ui.vol ?? .5) * 75}" role="slider" tabindex="0" aria-label="${L('Volumen', 'Volume')}" aria-valuenow="${Math.round((ui.vol ?? .5) * 100)}"><div class="vinyl ${ui.now?.playing ? 'spin' : ''}"></div><i class="dot"></i><svg class="arm${ui.now?.playing ? ' playing' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="M88 10V46L70 66" fill="none" stroke="var(--fg)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="10" r="7" fill="var(--card2)" stroke="var(--fg)" stroke-width="3"/><path d="M73 62L65 71" stroke="var(--ac)" stroke-width="9" stroke-linecap="round"/></svg><span class="vol">${ctl('M4 9v6h4l5 5V4L8 9zM16 8.5a5 5 0 010 7')}</span></div>`;
+const blade = () => { const v = Math.round((ui.vol ?? .5) * 100); return `<div class="blade" data-css="--v:${v}" role="slider" tabindex="0" aria-label="${L('Volumen', 'Volume')}" aria-valuenow="${v}"><i class="guard"></i><span class="steel"></span><span class="vol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9c1.5 1.5 1.5 4.5 0 6"/></svg></span></div>`; };
 const bars = () => `<div class="eq${ui.now?.playing ? ' playing' : ''}" aria-hidden="true">${Array.from({ length: 21 }, (_, i) => `<i data-css="animation-delay:-${(i * 7 % 11) / 10}s;height:${30 + (i * 37 % 70)}%"></i>`).join('')}</div>`;
 const miniPlayer = () => `<div class="mini"><button class="title" data-a="view" data-v="music"><b>${esc(ui.now?.title || L('Tu música', 'Your music'))}</b><small>${esc(ui.now?.artist || L('Toca para elegir', 'Tap to choose'))}</small></button>${player()}</div>`;
 const icon = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg><br>`;
 const nav = () => `<nav>${[['today', L('Hoy', 'Today')], ['library', L('Ejercicios', 'Exercises')], ['go', L('Dale', 'Go')], ['music', L('Música', 'Music')], ['progress', L('Fuerza', 'Strength')]].map(([v, t]) => (v === 'go' ? btn(icon('go') + t, 'start', '', 'go') : btn(icon(v) + t, 'view', v, view === v ? 'sel' : ''))).join('')}</nav>`;
-const tile = (id, sub, a, arg) => `<div class="tile"><button data-a="${a}" data-v="${esc(arg)}"><span class="art">${thumb(id, SILMAP[id] ? 118 : 96)}</span><b>${exName(id)}</b><small>${sub}</small></button>${a === 'chose' && S.custom.some((c) => c.id === id) ? `<button class="x" data-a="delex" data-v="${esc(id)}" aria-label="${L('Eliminar', 'Delete')}">×</button>` : ''}</div>`;
+const tile = (id, sub, a, arg) => `<div class="tile"><button data-a="${a}" data-v="${esc(arg)}"><span class="art">${thumb(id, SILMAP[id] ? 118 : 96)}</span><span class="cap"><b>${exName(id)}</b><small>${sub}</small></span></button>${a === 'chose' && S.custom.some((c) => c.id === id) ? `<button class="x" data-a="delex" data-v="${esc(id)}" aria-label="${L('Eliminar', 'Delete')}">×</button>` : ''}</div>`;
+const NEAR = { lats: ['middle back', 'traps'], 'middle back': ['lats', 'traps', 'lower back'], 'lower back': ['middle back', 'glutes'], traps: ['shoulders', 'middle back'], shoulders: ['traps', 'triceps'], biceps: ['forearms'], forearms: ['biceps'], triceps: ['chest', 'shoulders'], chest: ['shoulders', 'triceps'], quadriceps: ['glutes', 'hamstrings'], hamstrings: ['glutes', 'lower back'], glutes: ['hamstrings', 'quadriceps', 'abductors'], abductors: ['glutes', 'adductors'], adductors: ['abductors'], abdominals: ['lower back'] };
+function recs(from) {
+  const gone = new Set((S.gone || []).map((g) => g.id)), used = new Set(S.live.ex.map((x) => x.id)), m = exo(from).m;
+  const rank = (e) => (CORE.some((c) => c.id === e.id) ? 0 : 10) + (howIdx(e.id) !== null && HOW.photo[howIdx(e.id)] ? 0 : 5) - Math.min(sets(e.id).length, 4);
+  const pool = all().filter((e) => !gone.has(e.id) && !used.has(e.id) && e.id !== from);
+  const same = pool.filter((e) => e.m === m).sort((x, y) => rank(x) - rank(y)).slice(0, 12);
+  const near = pool.filter((e) => (NEAR[m] || []).includes(e.m)).sort((x, y) => rank(x) - rank(y)).slice(0, same.length < 6 ? 8 : 4);
+  return { m, same, near };
+}
 function library() {
+  if (ui.pick?.mode === 'swap' && !ui.pick.all) {
+    const { m, same, near } = recs(ui.pick.from), t = (e) => tile(e.id, muscle(e.m), 'chose', e.id);
+    return `<p class="mut">${L('Estás trabajando', 'You are working')} <b>${muscle(m)}</b>. ${L('Estos hacen lo mismo:', 'These do the same job:')}</p><div class="grid">${same.map(t).join('')}</div>${near.length ? `<span class="lab cap-lab">${L('También sirven', 'Also work')}</span><div class="grid">${near.map(t).join('')}</div>` : ''}${btn(L('Buscar en todos los ejercicios', 'Search all exercises'), 'allex')}`;
+  }
   const q = ui.q.toLowerCase();
   const mine = new Set(S.custom.map((c) => c.id));
   const gone = new Set((S.gone || []).map((g) => g.id));
@@ -224,17 +231,20 @@ const VIEWS = {
     ${sets(id).length ? btn(L('Ver mi progreso', 'See my progress'), 'seeprog', id, 'cta') : ''}`;
   },
 
-  welcome: () => `${mascot(96)}<h1 data-css="font-size:56px">Forja</h1>${talk(L('Soy Pesi. Yo cuento, tú levantas. Escoge cómo entrenas.', 'I’m Pesi. I count, you lift. Pick how you train.'))}
+  welcome: () => `${mascot(96)}<h1 data-css="font-size:56px">Forja</h1>${talk(L('Yo cuento, tú levantas. Escoge cómo entrenas.', 'I count, you lift. Pick how you train.'))}
     <div class="row">${btn('Español', 'lang', 'es', S.lang === 'es' ? 'on grow' : 'grow')}${btn('English', 'lang', 'en', S.lang === 'en' ? 'on grow' : 'grow')}</div>
     ${Object.entries(PLANS).map(([k, p]) => `<button class="item" data-a="plan" data-v="${k}"><span class="grow"><b class="num" data-css="font-size:24px">${L(...p[0])}</b></span><span class="num">${k === 'own' ? '+' : p[1].length}</span></button>`).join('')}`,
 
   today: () => {
-    const n = S.next % S.days.length, day = S.days[n];
-    return `<div class="top"><span></span><div class="center"><h1>${dayName(day.name)}</h1></div><button class="round" data-a="view" data-v="settings" aria-label="${L('Ajustes', 'Settings')}">${icon('settings')}</button></div>
-    ${miniPlayer()}${dueCard()}${gymCard()}
-    <div class="hero">${mascot(92)}<div><b>${L('Día', 'Day')} ${n + 1} ${L('de', 'of')} ${S.days.length}</b><span class="date">${new Date().toLocaleDateString(S.lang === 'es' ? 'es-CO' : 'en-US', { day: '2-digit', month: '2-digit' })}</span><div class="num" data-css="font-size:40px">${day.ex.length} ${L('ejercicios', 'exercises')}</div><small>${pick('hi')}</small></div></div>
-    <div class="days">${S.days.map((x, i) => btn(dayName(x.name), 'next', i, i === n ? 'on' : '')).join('')}</div>
-    ${btn(L('Empezar rutina', 'Start workout'), 'start', '', 'cta')}
+    const n = S.next % S.days.length, day = S.days[n], live = S.live, resume = live && live.day === n;
+    return `<div class="top"><span class="brand">Forja</span>${btn(icon('settings'), 'view', 'settings', 'round')}</div>
+    ${gymCard()}
+    ${live && !resume ? `<div class="live"><span class="lab">${L('Entreno sin terminar', 'Unfinished workout')}</span><b>${dayName(S.days[live.day]?.name || '')} · ${live.sets.length} ${L('series', 'sets')}</b><div class="row">${btn(L('Continuar', 'Continue'), 'resume', '', 'grow on')}${btn(L('Descartar', 'Discard'), 'discard', '', 'grow')}</div></div>` : ''}
+    <div class="hero"><svg class="slash" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M150 -10H210V110H112Z"/></svg><span class="lab">${L('Hoy toca', 'Today')}</span><div class="num name">${dayName(day.name)}</div><div class="cnt">${day.ex.length}<small>${L('ejercicios', 'exercises')}</small></div></div>
+    <span class="lab cap-lab">${L('¿Otro día? Tócalo', 'Another day? Tap it')}</span>
+    <div class="pick">${S.days.map((x, i) => `<button class="${i === n ? 'on' : ''}" data-a="next" data-v="${i}"><i>${String(i + 1).padStart(2, '0')}</i><span>${dayName(x.name)}</span></button>`).join('')}</div>
+    ${btn((resume ? L('Continuar', 'Continue') : L('Empezar', 'Start')) + ' · ' + dayName(day.name), 'begin', '', 'cta')}
+    ${dueCard()}${miniPlayer()}
     <div class="grid">${day.ex.map((e) => tile(e.id, `${e.sets} x ${esc(e.reps)} · ${clock(e.rest)}`, 'how', e.id)).join('')}</div>
     <div class="row">${btn(L('Editar rutina', 'Edit routine'), 'edit', '', 'grow')}${btn(L('Mi gym', 'My gym'), 'view', 'gym', 'grow')}</div>${nav()}`;
   },
@@ -252,9 +262,9 @@ const VIEWS = {
 
   music: () => {
     const n = ui.now || {};
-    return `<h1 class="center">${L('Música', 'Music')}</h1>${knob()}<p class="mut center">${L('Gira el disco para el volumen', 'Turn the record for volume')}</p>${bars()}
-    <div class="center"><div class="song">${esc(n.title || L('Tu música', 'Your music'))}</div><div class="mut">${esc(n.artist || L('Controla la app que esté sonando', 'Controls whatever app is playing'))}</div></div>
-    ${player(true)}
+    return `<h1>${L('Música', 'Music')}</h1>
+    <div class="card" data-css="display:flex;flex-direction:column;gap:16px;padding:20px 18px">${bars()}<div class="center"><div class="song">${esc(n.title || L('Tu música', 'Your music'))}</div><div class="mut">${esc(n.artist || L('Controla la app que esté sonando', 'Controls whatever app is playing'))}</div></div>
+    ${player(true)}${blade()}</div>
     ${n.allowed === false ? btn(L('Ver nombre de la canción', 'Show song title'), 'access') : ''}
     <div class="card"><h2>${L('Mis playlists', 'My playlists')}</h2>${(S.music.lists || []).map((p, i) => `<div class="row">${btn(esc(p.name), 'openlist', i, 'grow' + (S.music.link === p.url ? ' on' : ''))}<button data-a="dellist" data-v="${i}" aria-label="${L('Eliminar', 'Delete')}">×</button></div>`).join('')}
     <p class="mut">${L('En tu app de música abre una playlist, toca Compartir y elige Forja. Queda guardada aquí. La que abras es la del aviso al llegar al gym.', 'In your music app open a playlist, tap Share and choose Forja. It is saved here. The one you open is used when you arrive at the gym.')}</p>
@@ -263,10 +273,15 @@ const VIEWS = {
   },
 
   focus: () => {
-    const w = S.live, e = w.ex[w.i], rest = w.phase === 'rest';
-    return `<div class="focus" data-a="unfocus"><div class="mut">${rest ? L('Descanso', 'Rest') : L('Haciendo la serie', 'Set in progress')}</div><div class="num huge" ${rest ? 'data-rest' : `data-since="${w.t}"`}>00:00</div><b>${exName(e.id)}</b>
-    ${knob()}${player(true)}<div class="song small">${esc(ui.now?.title || '')}</div>
-    ${rest ? btn(L('Seguir', 'Continue'), 'ready', '', 'cta') : btn(L('Terminé la serie', 'Set done'), 'done', '', 'cta')}<div class="mut">${L('Toca la pantalla para ver la rutina', 'Tap the screen to see your routine')}</div></div>`;
+    const w = S.live, e = w.ex[w.i], rest = w.phase === 'rest', done = doneSets(w, e.slot), last = sets(e.id).at(-1);
+    const nextUp = done < e.sets ? `${L('Serie', 'Set')} ${done + 1}` : (w.ex[w.i + 1] ? exName(w.ex[w.i + 1].id) : L('Terminar', 'Finish'));
+    return `<div class="focus" data-a="unfocus"><div class="head"><span class="tag">${L('Serie', 'Set')} ${rest ? done : done + 1}/${e.sets}</span><span class="lab">${L('Ejercicio', 'Exercise')} ${w.i + 1}/${w.ex.length}</span></div>
+    <div class="lab center">${rest ? L('Descanso', 'Rest') : L('Serie en curso', 'Set in progress')}</div>
+    <div class="num huge" ${rest ? 'data-rest' : `data-since="${w.t}"`}>00:00</div>${rest ? '<div class="meter" data-css="--p:100"></div>' : ''}
+    <div class="name">${exName(e.id)}</div>
+    <div class="facts"><div><span class="lab">${rest ? L('Sigue', 'Next') : L('Meta', 'Target')}</span><b>${rest ? nextUp : esc(e.reps) + ' reps'}</b></div><div><span class="lab">${L('La vez pasada', 'Last time')}</span><b>${last ? say(last) : L('Primera vez', 'First time')}</b></div></div>
+    ${ui.now?.title ? `<div class="song small">${esc(ui.now.title)}</div>` : ''}${player()}${blade()}
+    ${rest ? btn(L('Seguir', 'Continue'), 'ready', '', 'cta') : btn(L('Terminé la serie', 'Set done'), 'done', '', 'cta')}<div class="mut center">${L('Toca la pantalla para ver la rutina', 'Tap the screen to see your routine')}</div></div>`;
   },
 
   work: () => {
@@ -275,18 +290,18 @@ const VIEWS = {
     const top = `<div class="row">${btn(L('Salir', 'Exit'), 'view', 'today')}<div class="grow mut" data-css="text-align:center">${L('Ejercicio', 'Exercise')} ${w.i + 1} ${L('de', 'of')} ${w.ex.length}</div><span class="tag" data-since="${w.start}">00:00</span></div>`;
     const bars = `<div class="bars">${Array.from({ length: e.sets }, (_, i) => `<i class="${i < done ? 'd' : ''}"></i>`).join('')}</div>`;
     if (w.phase === 'rest') {
-      return `${top}${miniPlayer()}<h1 class="center">${L('Respira', 'Breathe')}</h1><div class="ring" data-css="--p:100"><div><span class="num huge" data-rest>00:00</span></div></div>
+      return `${top}${miniPlayer()}<div class="lab center">${L('Descanso', 'Rest')}</div><div class="num huge" data-rest>00:00</div><div class="meter" data-css="--p:100"></div>
       <div class="row">${btn('-15 s', 'adj', -15, 'grow')}${btn('+30 s', 'adj', 30, 'grow')}</div>${talk(pick(w.sets.at(-1)?.fail ? 'fail' : 'rest'))}
       <div class="card mut">${L('Sigue', 'Next')}: ${exName(e.id)}, ${L('serie', 'set')} ${done + 1}</div>${btn(L('Seguir', 'Continue'), 'ready', '', 'cta')}`;
     }
     if (w.phase === 'log') {
-      return `<h1>${L('Serie lista', 'Set done')}</h1><p class="mut">${exName(e.id)}. ${L('Duró', 'It took')} ${clock(w.took)}.</p><div class="dial" data-css="transform:rotate(${w.kg * 8}deg)"></div>
+      return `<h1>${L('Serie lista', 'Set done')}</h1><p class="mut">${exName(e.id)}. ${L('Duró', 'It took')} ${clock(w.took)}.</p>
       ${[['kg', `${weightLabel(e.id)} (${S.unit})`, toShow(w.kg)], ['reps', kind(e.id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), w.reps]].map(([k, t, v]) => `<div class="card row">${btn('-', 'step', k + ':-1')}<label>${t}<input class="num" data-css="text-align:center" type="number" inputmode="decimal" min="0" data-in="${k}" value="${v}"></label>${btn('+', 'step', k + ':1')}</div>`).join('')}
       <button class="switch${w.warm ? ' yes' : ''}" data-a="warm" role="switch" aria-checked="${!!w.warm}"><span>${L('Fue de calentamiento (no cuenta)', 'Warm-up set (does not count)')}</span><i></i></button>
       <b>${L('¿Llegaste al fallo?', 'Did you reach failure?')}</b><div class="row">${btn(L('Me sobraron', 'Had more left'), 'fail', '', w.fail ? 'grow' : 'on grow')}${btn(L('Sí, fallo', 'Yes, failure'), 'fail', '1', w.fail ? 'on grow' : 'grow')}</div>${btn(L('Guardar y descansar', 'Save and rest'), 'logged', '', 'cta')}`;
     }
     const last = sets(e.id).at(-1);
-    return `${top}${miniPlayer()}<div class="card" data-css="display:flex;justify-content:center">${fig(e.id, 280)}</div><h1>${exName(e.id)}</h1><div class="mut">${L('Serie', 'Set')} ${done + 1} ${L('de', 'of')} ${e.sets}. ${L('Meta', 'Target')}: ${esc(e.reps)}</div>${bars}
+    return `${top}${miniPlayer()}${demo(e.id)}<h1>${exName(e.id)}</h1><div class="mut">${L('Serie', 'Set')} ${done + 1} ${L('de', 'of')} ${e.sets}. ${L('Meta', 'Target')}: ${esc(e.reps)}</div>${bars}
     <div class="card"><div class="mut">${L('La vez pasada', 'Last time')}</div><div class="num">${last ? say(last) : L('Primera vez', 'First time')}</div></div>
     ${!done && suggest(e) !== null && w.up?.[e.slot] === undefined ? `<div class="card center"><span class="tag">${L('Hora de subir', 'Time to go up')}</span><p>${L('La última vez lo completaste sin fallar. Hoy prueba con', 'Last time you hit every rep. Today try')} <b>${toShow(suggest(e))} ${S.unit}</b></p><div class="seg">${btn(L('Usar ese peso', 'Use it'), 'raise', '1', 'on')}${btn(L('Hoy no', 'Not today'), 'raise', '')}</div></div>` : ''}
     ${w.up?.[e.slot] ? `<p class="center"><span class="tag">${L('Hoy', 'Today')}: ${toShow(w.up[e.slot])} ${S.unit}</span></p>` : ''}
@@ -301,8 +316,8 @@ const VIEWS = {
     ${ui.prs.map((id) => `<div class="card"><span class="tag">PR</span> <b>${exName(id)}</b></div>`).join('')}${btn(L('Listo', 'Done'), 'view', 'today', 'cta')}`,
 
   library: () => `<h1>${ui.pick ? L('Escoge ejercicio', 'Pick an exercise') : L('Ejercicios', 'Exercises')}</h1>${ui.pick ? btn(L('Volver', 'Back'), 'view', ui.pick.back) : ''}
-    <input type="search" data-in="q" placeholder="${L('Buscar', 'Search')}" value="${esc(ui.q)}"><select data-in="m" aria-label="${L('Músculo', 'Muscle')}"><option value="">${L('Todos los músculos', 'All muscles')}</option>${Object.keys(MUS).map((m) => `<option value="${m}" ${ui.m === m ? 'selected' : ''}>${muscle(m)}</option>`).join('')}</select>
-    ${btn(L('Crear ejercicio nuevo', 'Create new exercise'), 'create')}<div id="list">${library()}</div>${nav()}`,
+    ${ui.pick?.mode === 'swap' && !ui.pick.all ? '' : `<input type="search" data-in="q" placeholder="${L('Buscar', 'Search')}" value="${esc(ui.q)}"><select data-in="m" aria-label="${L('Músculo', 'Muscle')}"><option value="">${L('Todos los músculos', 'All muscles')}</option>${Object.keys(MUS).map((m) => `<option value="${m}" ${ui.m === m ? 'selected' : ''}>${muscle(m)}</option>`).join('')}</select>
+    ${btn(L('Crear ejercicio nuevo', 'Create new exercise'), 'create')}`}<div id="list">${library()}</div>${nav()}`,
 
   edit: () => {
     const day = S.days[ui.day] || S.days[0];
@@ -333,7 +348,7 @@ const VIEWS = {
   settings: () => {
     const pair = (title, a, opts, cur) => `<div class="card"><h2>${title}</h2><div class="seg">${opts.map(([v, t]) => btn(t, a, v, cur === v ? 'on' : '')).join('')}</div></div>`;
     return `<div class="top">${btn('‹', 'view', 'today', 'round')}<h1 class="center">${L('Ajustes', 'Settings')}</h1><span></span></div>${pair(L('Apariencia', 'Appearance'), 'theme', [['oscuro', L('Oscuro', 'Dark')], ['claro', L('Claro', 'Light')]], S.theme)}
-    <div class="card"><b>${L('Tu color', 'Your color')}</b><div class="row">${COLORS.map((c, i) => `<button class="grow" data-a="color" data-v="${i}" aria-label="Color ${i + 1}" data-css="background:${c};outline:${S.color === i ? '4px solid var(--fg)' : 'none'}"></button>`).join('')}</div></div>
+    <div class="card"><b>${L('Tu color', 'Your color')}</b><div class="row">${COLORS.map((c, i) => `<button class="grow swatch" data-a="color" data-v="${i}" aria-label="Color ${i + 1}" data-css="background:${c};outline:${S.color === i ? '4px solid var(--fg)' : 'none'}"></button>`).join('')}</div></div>
     ${pair(L('Idioma', 'Language'), 'lang', [['es', 'Español'], ['en', 'English']], S.lang)}${pair(L('Unidad', 'Unit'), 'unit', [['kg', 'kg'], ['lb', 'lb']], S.unit)}
     <label>${L('¿Cuándo se vence tu mensualidad?', 'When does your membership expire?')}<input type="date" data-in="due" value="${esc(S.due)}"></label><p class="mut">${L('Te aviso 3 días antes y el mismo día.', 'You get a reminder 3 days before and on the day.')}</p>
     <div class="card"><h2>${L('Tu forma de entrenar', 'How you train')}</h2>${[['notif', L('Avisos con botones fuera de la app', 'Alerts with buttons outside the app')], ['focus', L('Pantalla en negro durante la serie', 'Dark screen during sets')], ['pre', L('Preguntar por el preentreno', 'Ask about pre-workout')], ['vib', L('Vibrar al terminar el descanso', 'Vibrate when rest ends')], ['auto', L('Cerrar la rutina si me voy del gym', 'End workout if I leave the gym')]].map(([k, t]) => `<button class="switch${S.opt[k] ? ' yes' : ''}" data-a="opt" data-v="${k}" role="switch" aria-checked="${S.opt[k]}"><span>${t}</span><i></i></button>`).join('')}</div>
@@ -347,6 +362,7 @@ function render() {
   document.documentElement.dataset.t = S.theme;
   document.documentElement.lang = S.lang;
   document.documentElement.style.setProperty('--ac', COLORS[S.color]);
+  document.documentElement.style.setProperty('--onac', ONAC[S.color] || '#0B0B0B');
   document.documentElement.style.setProperty('--actx', S.theme === 'claro' ? DEEP[S.color] : COLORS[S.color]);
   const key = view + (view === 'work' ? S.live.phase + S.live.i + !!ui.focus : '');
   keepAwake(view === 'work');
@@ -426,7 +442,7 @@ function tick() {
   if (!r || !w) return;
   const left = (w.end - now) / 1000;
   r.textContent = clock(Math.ceil(left));
-  r.closest('.ring')?.style.setProperty('--p', Math.max(0, Math.min(100, left / w.total * 100)));
+  $.querySelector('.meter')?.style.setProperty('--p', Math.max(0, Math.min(100, left / w.total * 100)));
   if (left <= 0 && !w.buzzed) { ui.focus = false; w.buzzed = true; save(); if (S.opt.vib) navigator.vibrate?.([400, 150, 400, 150, 600]); setTimeout(render); }
 }
 
@@ -457,6 +473,17 @@ const ACTIONS = {
     Plug.LocalNotifications?.requestPermissions().catch(() => {});
   },
   next: (i) => { S.next = +i; },
+  begin: () => {
+    const i = S.next % S.days.length;
+    if (S.live && S.live.day !== i) {
+      if (!window.confirm(L('Tienes un entreno sin terminar de otro día. ¿Descartarlo y empezar este?', 'You have an unfinished workout from another day. Discard it and start this one?'))) return;
+      S.live = null;
+    }
+    ACTIONS.start();
+  },
+  resume: () => { ACTIONS.start(); },
+  discard: () => { if (window.confirm(L('¿Descartar ese entreno? Las series de hoy se pierden.', 'Discard it? Today’s sets are lost.'))) S.live = null; },
+  allex: () => { ui.pick.all = true; ui.m = ''; ui.q = ''; },
   start: () => {
     if (!S.plan) return;
     if (!S.live) {
@@ -541,7 +568,7 @@ const ACTIONS = {
   ready: () => { S.live.phase = 'ready'; notify(0); },
   later: () => { const w = S.live; w.ex.push(...w.ex.splice(w.i, 1)); w.phase = 'ready'; },
   skip: () => advance(),
-  swap: () => { ui.pick = { mode: 'swap', back: 'work' }; ui.m = exo(S.live.ex[S.live.i].id).m; ui.q = ''; view = 'library'; },
+  swap: () => { ui.pick = { mode: 'swap', back: 'work', from: S.live.ex[S.live.i].id }; ui.m = ''; ui.q = ''; view = 'library'; },
   add: () => { ui.pick = { mode: 'add', back: 'edit' }; ui.m = ''; ui.q = ''; view = 'library'; },
   chose: (id) => {
     if (!ui.pick) { ACTIONS.how(id); return; }
@@ -573,7 +600,7 @@ const ACTIONS = {
 };
 
 $.addEventListener('click', (ev) => {
-  if (ev.target.closest('.knob')) return;
+  if (ev.target.closest('.blade')) return;
   const b = ev.target.closest('[data-a]');
   if (!b) return;
   ACTIONS[b.dataset.a](b.dataset.v);
@@ -671,28 +698,24 @@ function poll() {
 }
 const APPS = [['Spotify', 'com.spotify.music', 'spotify'], ['YouTube Music', 'com.google.android.apps.youtube.music', 'youtu'], ['Apple Music', 'com.apple.android.music', 'apple'], ['Tidal', 'com.aspiro.tidal', 'tidal']];
 
-// Girar el disco cambia el volumen del celular.
+// Arrastrar la hoja cambia el volumen del celular.
 let turning = null;
-const angle = (ev, el) => { const b = el.getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; };
+const level = (ev, el) => { const b = el.querySelector('.steel').getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - b.left) / b.width)); };
 function paintKnob() {
-  $.querySelectorAll('.knob').forEach((k) => { const v = ui.vol ?? .5; k.style.setProperty('--v', v * 75); k.setAttribute('aria-valuenow', Math.round(v * 100)); });
+  $.querySelectorAll('.blade').forEach((k) => { const v = Math.round((ui.vol ?? .5) * 100); k.style.setProperty('--v', v); k.setAttribute('aria-valuenow', v); });
 }
 function setVolume(v) { ui.vol = Math.max(0, Math.min(1, v)); paintKnob(); Plug.Forja?.setVolume({ level: ui.vol }).catch(() => {}); }
 $.addEventListener('pointerdown', (ev) => {
-  const k = ev.target.closest('.knob');
+  const k = ev.target.closest('.blade');
   if (!k) return;
-  turning = { k, a: angle(ev, k), v: ui.vol ?? .5 };
+  turning = k;
   k.setPointerCapture(ev.pointerId);
+  setVolume(level(ev, k));
 });
-$.addEventListener('pointermove', (ev) => {
-  if (!turning) return;
-  const a = angle(ev, turning.k), diff = ((a - turning.a + 540) % 360) - 180;
-  turning.a = a; turning.v = Math.max(0, Math.min(1, turning.v + diff / 270));
-  setVolume(turning.v);
-});
+$.addEventListener('pointermove', (ev) => { if (turning) setVolume(level(ev, turning)); });
 ['pointerup', 'pointercancel'].forEach((n) => $.addEventListener(n, () => { turning = null; }));
 $.addEventListener('keydown', (ev) => {
-  if (ev.target.closest('.knob') && ev.key.startsWith('Arrow')) setVolume((ui.vol ?? .5) + (/Up|Right/.test(ev.key) ? .07 : -.07));
+  if (ev.target.closest('.blade') && ev.key.startsWith('Arrow')) setVolume((ui.vol ?? .5) + (/Up|Right/.test(ev.key) ? .07 : -.07));
 });
 let lock = null;
 function keepAwake(on) {
