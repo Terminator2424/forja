@@ -34,12 +34,25 @@ final class Session {
         prefs(c).edit().putString("state", data.toString()).apply();
         show(c, data, false);
         schedule(c, data);
+        Headset.sync(c, data.optBoolean("headset"));
+    }
+
+    /** Lo mismo que el boton grande de la notificacion: empezar la serie, terminarla o saltar el descanso. */
+    static synchronized void advance(Context c) {
+        String raw = prefs(c).getString("state", null);
+        if (raw == null) return;
+        try {
+            handle(c, "set".equals(new JSONObject(raw).optString("phase")) ? DONE : GO, null);
+        } catch (JSONException e) {
+            end(c);
+        }
     }
 
     static synchronized void end(Context c) {
         prefs(c).edit().remove("state").apply();
         schedule(c, null);
         manager(c).cancel(ID);
+        Headset.stop();
     }
 
     /** Saliste del gym: si en 10 minutos no vuelves, la rutina se cierra con la hora de salida. */

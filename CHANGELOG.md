@@ -1,5 +1,10 @@
 # Cambios / Changelog
 
+## 0.9.0
+- Al registrar una serie hay un botón KG / LB: con un toque cambias de unidad y el peso se convierte solo.
+- Audífonos (opcional, en Ajustes): dos toques ("siguiente") empiezan o terminan la serie y saltan el descanso. Play/pausa y "anterior" siguen funcionando con tu música. Vibra para confirmar.
+- Ícono nuevo: una F cortada por un tajo, sobre rojo. Sin mascota.
+
 ## 0.8.1
 - Música: los botones de Spotify, YouTube Music, Apple Music y Tidal quedan en cuadrícula de 2 x 2.
 - Fuerza y listas: el botón de borrar (x) ya no se monta sobre los demás botones.

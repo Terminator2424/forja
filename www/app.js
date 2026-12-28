@@ -78,7 +78,7 @@ const PHRASE = {
 const store = { get() { try { return JSON.parse(localStorage.getItem('forja')); } catch { return null; } }, set(v) { try { localStorage.setItem('forja', JSON.stringify(v)); } catch { /* sin espacio */ } } };
 const S = Object.assign({ lang: 'es', theme: 'oscuro', color: 0, unit: 'kg', plan: null, days: [], next: 0, custom: [], history: [], live: null, gym: null, music: { auto: false, link: '' }, due: '', opt: { notif: true, focus: true, pre: true, vib: true, auto: true } }, store.get());
 let view = S.plan ? (S.live ? 'work' : 'today') : 'welcome', ui = { q: '', m: '', pick: null, day: 0, ex: null }, shown = '';
-S.opt = { notif: true, focus: true, pre: true, vib: true, auto: true, ...S.opt };
+S.opt = { notif: true, focus: true, pre: true, vib: true, auto: true, head: false, ...S.opt };
 const save = () => store.set(S);
 const L = (es, en) => (S.lang === 'es' ? es : en);
 const all = () => CORE.concat(S.custom, S.gone || [], DB.map((x, i) => ({ id: 'db' + i, es: x[0], en: x[1], m: x[2] })));
@@ -296,6 +296,7 @@ const VIEWS = {
     }
     if (w.phase === 'log') {
       return `<h1>${L('Serie lista', 'Set done')}</h1><p class="mut">${exName(e.id)}. ${L('Duró', 'It took')} ${clock(w.took)}.</p>
+      <div class="row"><span class="lab grow">${weightLabel(e.id)}</span><button class="flip" data-a="flip" aria-label="${L('Cambiar entre kg y libras', 'Switch between kg and lb')}"><i class="${S.unit === 'kg' ? 'on' : ''}">KG</i><i class="${S.unit === 'lb' ? 'on' : ''}">LB</i></button></div>
       ${[['kg', `${weightLabel(e.id)} (${S.unit})`, toShow(w.kg)], ['reps', kind(e.id) === 'time' ? L('Segundos', 'Seconds') : L('Repeticiones', 'Reps'), w.reps]].map(([k, t, v]) => `<div class="card row">${btn('-', 'step', k + ':-1')}<label>${t}<input class="num" data-css="text-align:center" type="number" inputmode="decimal" min="0" data-in="${k}" value="${v}"></label>${btn('+', 'step', k + ':1')}</div>`).join('')}
       <button class="switch${w.warm ? ' yes' : ''}" data-a="warm" role="switch" aria-checked="${!!w.warm}"><span>${L('Fue de calentamiento (no cuenta)', 'Warm-up set (does not count)')}</span><i></i></button>
       <b>${L('¿Llegaste al fallo?', 'Did you reach failure?')}</b><div class="row">${btn(L('Me sobraron', 'Had more left'), 'fail', '', w.fail ? 'grow' : 'on grow')}${btn(L('Sí, fallo', 'Yes, failure'), 'fail', '1', w.fail ? 'on grow' : 'grow')}</div>${btn(L('Guardar y descansar', 'Save and rest'), 'logged', '', 'cta')}`;
@@ -351,7 +352,7 @@ const VIEWS = {
     <div class="card"><b>${L('Tu color', 'Your color')}</b><div class="row">${COLORS.map((c, i) => `<button class="grow swatch" data-a="color" data-v="${i}" aria-label="Color ${i + 1}" data-css="background:${c};outline:${S.color === i ? '4px solid var(--fg)' : 'none'}"></button>`).join('')}</div></div>
     ${pair(L('Idioma', 'Language'), 'lang', [['es', 'Español'], ['en', 'English']], S.lang)}${pair(L('Unidad', 'Unit'), 'unit', [['kg', 'kg'], ['lb', 'lb']], S.unit)}
     <label>${L('¿Cuándo se vence tu mensualidad?', 'When does your membership expire?')}<input type="date" data-in="due" value="${esc(S.due)}"></label><p class="mut">${L('Te aviso 3 días antes y el mismo día.', 'You get a reminder 3 days before and on the day.')}</p>
-    <div class="card"><h2>${L('Tu forma de entrenar', 'How you train')}</h2>${[['notif', L('Avisos con botones fuera de la app', 'Alerts with buttons outside the app')], ['focus', L('Pantalla en negro durante la serie', 'Dark screen during sets')], ['pre', L('Preguntar por el preentreno', 'Ask about pre-workout')], ['vib', L('Vibrar al terminar el descanso', 'Vibrate when rest ends')], ['auto', L('Cerrar la rutina si me voy del gym', 'End workout if I leave the gym')]].map(([k, t]) => `<button class="switch${S.opt[k] ? ' yes' : ''}" data-a="opt" data-v="${k}" role="switch" aria-checked="${S.opt[k]}"><span>${t}</span><i></i></button>`).join('')}</div>
+    <div class="card"><h2>${L('Tu forma de entrenar', 'How you train')}</h2>${[['notif', L('Avisos con botones fuera de la app', 'Alerts with buttons outside the app')], ['focus', L('Pantalla en negro durante la serie', 'Dark screen during sets')], ['pre', L('Preguntar por el preentreno', 'Ask about pre-workout')], ['vib', L('Vibrar al terminar el descanso', 'Vibrate when rest ends')], ['head', L('Audífonos: “siguiente” avanza la serie', 'Earbuds: “next” advances the set')], ['auto', L('Cerrar la rutina si me voy del gym', 'End workout if I leave the gym')]].map(([k, t]) => `<button class="switch${S.opt[k] ? ' yes' : ''}" data-a="opt" data-v="${k}" role="switch" aria-checked="${S.opt[k]}"><span>${t}</span><i></i></button>`).join('')}${S.opt.head ? `<p class="mut">${L('Con los audífonos: dos toques (siguiente) empiezan o terminan la serie y saltan el descanso. Un toque sigue siendo play o pausa y tres toques, la canción anterior. Vibra al hacerlo. Necesita el permiso de “Ver nombre de la canción” en la pestaña Música.', 'With earbuds: double tap (next) starts or ends the set and skips rest. One tap stays play/pause and triple tap is previous track. It vibrates. Needs the song-title permission in the Music tab.')}</p>` : ''}</div>
     <div class="card"><b>${L('Copia de seguridad', 'Backup')}</b><p class="mut">${L('Copia tus datos y guárdalos en tus notas. Restaurar te pide pegarlos.', 'Copy your data and keep it in your notes. Restore asks you to paste it.')}</p><div class="row">${btn(L('Copiar', 'Copy'), 'copy', '', 'grow')}${btn(L('Restaurar', 'Restore'), 'restore', '', 'grow')}</div></div>${nav()}`;
   },
 };
@@ -401,7 +402,7 @@ function pushSession() {
   const F = Plug.Forja, w = S.live;
   if (!F?.session || pulling) return;
   if (!w || !S.opt.notif) { F.endSession().catch(() => {}); return; }
-  F.session({ queue: queue(), phase: w.phase, start: w.t || 0, end: w.end || 0, unit: S.unit, vibrate: S.opt.vib,
+  F.session({ queue: queue(), phase: w.phase, start: w.t || 0, end: w.end || 0, unit: S.unit, vibrate: S.opt.vib, headset: S.opt.head && S.opt.notif,
     text: { rest: L('Descansando', 'Resting'), over: L('Se acabó el descanso', 'Rest is over'), set: L('Haciendo la serie', 'Set in progress'), ready: L('Lista para empezar', 'Ready to start'), of: L('de', 'of'), serie: L('Serie', 'Set'), go: L('Empezar serie', 'Start set'), done: L('Terminé', 'Done'), note: L('Anotar', 'Log'), hint: L('60x8, o solo el número', '60x8, or just the number'), more: '+30 s', finished: L('Rutina terminada. Abre Forja para guardarla.', 'Workout done. Open Forja to save it.') } }).catch(() => {});
 }
 
@@ -473,6 +474,7 @@ const ACTIONS = {
     Plug.LocalNotifications?.requestPermissions().catch(() => {});
   },
   next: (i) => { S.next = +i; },
+  flip: () => { S.unit = S.unit === 'kg' ? 'lb' : 'kg'; },
   begin: () => {
     const i = S.next % S.days.length;
     if (S.live && S.live.day !== i) {
@@ -522,7 +524,7 @@ const ACTIONS = {
   how: (id) => { ui.how = id; ui.back = view; view = 'how'; },
   seeprog: (id) => { ui.ex = id; view = 'progress'; },
   stopgym: () => { S.stopped = ui.since; },
-  opt: (k) => { S.opt[k] = !S.opt[k]; if (k === 'notif') pushSession(); if (k === 'auto') syncGym().catch(() => {}); },
+  opt: (k) => { S.opt[k] = !S.opt[k]; if (k === 'notif' || k === 'head') pushSession(); if (k === 'auto') syncGym().catch(() => {}); },
   raise: (v) => { const w = S.live, e = w.ex[w.i]; (w.up ||= {})[e.slot] = v ? suggest(e) : 0; },
   plates: (v) => { ui.target = +v; ui.back = view; view = 'plates'; },
   bar: (v) => { (S.bar ||= {})[S.unit] = +v; },

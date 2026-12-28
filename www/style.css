@@ -141,3 +141,7 @@ input.num{font-family:var(--display);font-size:34px;font-weight:400;text-transfo
 .card.row button{flex:none;width:56px;min-height:60px;padding:0;font-size:30px;line-height:1}
 .ring .num{text-transform:none}
 .card.ex input{min-height:48px}
+
+.flip{display:flex;padding:0;gap:0;min-height:44px;background:var(--card2);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}
+.flip i{font:400 19px/1 var(--display);font-style:normal;padding:14px 18px 11px;letter-spacing:.1em;color:var(--mut)}
+.flip i.on{background:var(--ac);color:var(--onac)}
