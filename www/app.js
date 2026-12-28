@@ -266,9 +266,9 @@ const VIEWS = {
     <div class="card" data-css="display:flex;flex-direction:column;gap:16px;padding:20px 18px">${bars()}<div class="center"><div class="song">${esc(n.title || L('Tu música', 'Your music'))}</div><div class="mut">${esc(n.artist || L('Controla la app que esté sonando', 'Controls whatever app is playing'))}</div></div>
     ${player(true)}${blade()}</div>
     ${n.allowed === false ? btn(L('Ver nombre de la canción', 'Show song title'), 'access') : ''}
-    <div class="card"><h2>${L('Mis playlists', 'My playlists')}</h2>${(S.music.lists || []).map((p, i) => `<div class="row">${btn(esc(p.name), 'openlist', i, 'grow' + (S.music.link === p.url ? ' on' : ''))}<button data-a="dellist" data-v="${i}" aria-label="${L('Eliminar', 'Delete')}">×</button></div>`).join('')}
+    <div class="card"><h2>${L('Mis playlists', 'My playlists')}</h2>${(S.music.lists || []).map((p, i) => `<div class="row">${btn(esc(p.name), 'openlist', i, 'grow' + (S.music.link === p.url ? ' on' : ''))}<button class="x" data-a="dellist" data-v="${i}" aria-label="${L('Eliminar', 'Delete')}">×</button></div>`).join('')}
     <p class="mut">${L('En tu app de música abre una playlist, toca Compartir y elige Forja. Queda guardada aquí. La que abras es la del aviso al llegar al gym.', 'In your music app open a playlist, tap Share and choose Forja. It is saved here. The one you open is used when you arrive at the gym.')}</p>
-    <div class="days">${APPS.map(([name, pkg]) => btn(name, 'openapp', pkg)).join('')}</div></div>
+    <div class="apps">${APPS.map(([name, pkg]) => btn(name, 'openapp', pkg)).join('')}</div></div>
     <div class="card"><h2>${L('Sonar al llegar al gym', 'Play when I arrive')}</h2><div class="seg">${btn(L('Sí', 'Yes'), 'auto', '1', S.music.auto ? 'on' : '')}${btn('No', 'auto', '', S.music.auto ? '' : 'on')}</div></div>${nav()}`;
   },
 

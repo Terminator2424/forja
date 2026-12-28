@@ -1,5 +1,11 @@
 # Cambios / Changelog
 
+## 0.8.1
+- Música: los botones de Spotify, YouTube Music, Apple Music y Tidal quedan en cuadrícula de 2 x 2.
+- Fuerza y listas: el botón de borrar (x) ya no se monta sobre los demás botones.
+- Los campos de texto y números ya no salen diminutos; los de peso y repeticiones son grandes.
+- Más espacio dentro de las tarjetas.
+
 ## 0.8.0
 - Diseño nuevo: negro con grano, placas de esquinas cortadas, pincelada roja y tipografía de cartel (Anton y Source Sans 3, licencia OFL).
 - Nuevo emblema e ícono: la pesa rusa cortada por un tajo rojo. Colores nuevos: sangre, óxido, hueso, acero y musgo.
